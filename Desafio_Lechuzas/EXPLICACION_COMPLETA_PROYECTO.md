@@ -60,7 +60,7 @@ El CSV etiquetado (`10 - lechuzas_etiquetado.csv`) no se versiona: lo genera `01
 - **Radiación negativa:** 45.142 lecturas entre −1 y −10 W/m². Es el desfase térmico nocturno del piranómetro; la irradiancia no puede ser negativa.
 - **Correlaciones:** radiación–potencia −0,96 (más sol, potencia más negativa: el signo negativo es generación) y temperatura ambiente–panel 0,97 (información parcialmente redundante).
 - **Filas repetidas:** sin `id`, 49.971 filas (47,5 %) repiten exactamente otra lectura, porque la planta pasa horas en el mismo estado. No se eliminan: cada fila es un instante distinto. Sí se consideran al validar el clasificador.
-- **El `id` es el tiempo:** 105.216 = 96 × 1.096, es decir, una lectura cada 15 minutos durante 3 años. La radiación se repite cada 96 filas (autocorrelación 0,87 a 24 h y −0,48 a 12 h) y la temperatura media diaria se repite cada 365 días (0,81).
+- **El `id` es el tiempo:** 105.216 = 96 × 1.096, es decir, una lectura cada 15 minutos durante 3 años. La radiación tiene un ciclo de 96 filas (autocorrelación 0,87 a 24 h y −0,48 a 12 h) y la temperatura media diaria un ciclo anual (autocorrelación 0,81 a 365 días).
 
 ### 4.2 Decisiones
 
@@ -101,9 +101,9 @@ K-Means no usó el `id`. Reconstruyendo la hora como `(id % 96) / 4` y el mes de
 
 - La radiación media es máxima a las **13:30**, coherente con el mediodía solar en Chile con horario de verano.
 - De madrugada solo aparecen los dos regímenes nocturnos; la generación pico se concentra entre las 10:00 y las 18:00.
-- Entre las lecturas sin sol, la noche fría es el **98 % en julio** y el **21 % en enero**: los clusters 0 y 1 separan invierno y verano del hemisferio sur.
+- Entre las lecturas sin sol, la noche fría es el **98 % en julio** y el **21 % en enero**: los clusters 0 y 1 se asocian con el invierno y el verano del hemisferio sur.
 
-Que los regímenes calcen con información que el algoritmo nunca vio indica que son estados físicos y no un artefacto de K-Means. El gráfico está en `graficos/presentacion/validacion_temporal.png` y en la sección 5.2 del notebook.
+Que los regímenes calcen con información que el algoritmo nunca vio respalda que corresponden a estados físicos y no a un artefacto de K-Means. Es una asociación observada bajo el calendario supuesto, no una confirmación de operadores. El gráfico está en `graficos/presentacion/validacion_temporal.png` y en la sección 5.2 del notebook.
 
 ---
 
@@ -116,9 +116,10 @@ Que los regímenes calcen con información que el algoritmo nunca vio indica que
 3. `StandardScaler` ajustado solo con entrenamiento y `RandomForestClassifier(n_estimators=100, random_state=42)`.
 4. Resultado en prueba: **99,56 %** de exactitud (20.952 aciertos, 92 errores) y F1 macro 0,9936. De los errores, 49 son confusiones entre generación media y pico, regímenes vecinos.
 5. Como casi la mitad de las filas se repite, 10.522 filas de prueba son idénticas a alguna de entrenamiento. **Sin ellas, la exactitud es 99,13 %.**
-6. Se guardan `clasificador_solar_rf.pkl` y `scaler_solar.pkl`. K-Means guarda su propio escalador (`scaler_kmeans.pkl`).
+6. **Validación cronológica.** Como el `id` es el tiempo, el script también entrena un modelo aparte con los años 1 y 2 (70.176 lecturas) y lo prueba con el año 3 completo (35.040 lecturas posteriores): **99,42 %** de exactitud, F1 macro 0,9915 y 202 errores. Así se descarta que el resultado dependa de mezclar lecturas vecinas en el tiempo entre entrenamiento y prueba. Ese modelo no se guarda.
+7. Se guardan `clasificador_solar_rf.pkl` y `scaler_solar.pkl`. K-Means guarda su propio escalador (`scaler_kmeans.pkl`).
 
-**Alcance de la exactitud.** Mide la concordancia con las etiquetas de K-Means sobre el mismo histórico, no con estados confirmados por operadores. Una validación independiente requiere separar por periodo antes de entrenar y contrastar con eventos reales.
+**Alcance de la exactitud.** Mide la concordancia con las etiquetas de K-Means sobre el mismo histórico, no con estados confirmados por operadores. La prueba con el año 3 muestra que el clasificador generaliza a un periodo posterior, aunque las etiquetas de K-Means se obtuvieron con los tres años. Validar contra la operación real requiere contrastar con eventos confirmados.
 
 **Por qué un clasificador y no solo `kmeans.predict`.** La pauta pide automatizar un algoritmo de clasificación. Además, el Random Forest entrega la proporción de árboles que vota por cada régimen, que sirve para detectar lecturas ambiguas (por ejemplo, la lectura de falla eléctrica obtiene 0,51).
 
@@ -137,11 +138,11 @@ En cada lectura, `diagnosticar`:
 1. Lleva la radiación negativa a 0, igual que en el entrenamiento.
 2. Escala con `scaler_solar.pkl` y predice el régimen y su confianza.
 3. Calcula la potencia generada (magnitud de la potencia negativa) y el delta térmico (panel − ambiente).
-4. Aplica dos reglas de alerta:
+4. Aplica dos reglas de alerta. Son heurísticas: marcan lecturas para revisar, no confirman una falla.
    - **Eléctrica:** radiación > 400 W/m² y potencia ≥ 0 W. Detecta sol sin generación: hay 1.048 casos en el histórico y ningún régimen los aísla (K-Means los reparte entre los clusters 1, 2 y 3), por eso se usa una regla explícita.
    - **Térmica:** panel ≥ 48 °C (el 2,65 % más caliente del histórico) o delta ≥ 15 °C (percentil 99).
 
-La validación de entrada rechaza campos faltantes, datos no numéricos y valores físicamente imposibles (por ejemplo, radiación de 50.000 W/m²). La condición climática y la fase lunar se aceptan como contexto y se devuelven en la respuesta, pero el modelo no las usa: el histórico no las contiene. Como el `id` permite reconstruir la fecha y la hora, esos datos podrían cruzarse en una versión futura.
+La validación de entrada rechaza campos faltantes, datos no numéricos y valores físicamente imposibles (por ejemplo, radiación de 50.000 W/m²); `clasificar_lote.py` aplica los mismos rangos al CSV e indica las filas con problemas. Si ocurre un error interno, la API responde con un mensaje genérico y deja el detalle en el registro del servidor. La condición climática y la fase lunar se aceptan como contexto y se devuelven en la respuesta, pero el modelo no las usa: el histórico no las contiene. Como el `id` permite reconstruir la fecha y la hora, esos datos podrían cruzarse en una versión futura.
 
 ### 5.3 Comprobación automática (`comprobar_ejecucion.py`)
 
@@ -155,6 +156,9 @@ La validación de entrada rechaza campos faltantes, datos no numéricos y valore
 2. **Si la silueta es mejor con k = 2, ¿por qué k = 4?** Porque k = 2 solo separa día y noche. Con k = 4 aparecen dos noches que dependen de la estación y dos niveles de generación; k = 5 solo parte el pico por temperatura. Se acepta una separación estadística menor a cambio de resolución operativa, y se declara.
 3. **¿Qué diferencia a los clusters 0 y 1 si ambos tienen mediana de radiación 0?** La temperatura: 6,6 °C frente a 15 °C. La validación temporal muestra que es la estación del año.
 4. **¿Por qué se corrige la radiación negativa y no la potencia negativa?** La irradiancia no puede ser negativa; esos valores son ruido nocturno. En la potencia el signo tiene significado: negativo acompaña a la radiación alta (correlación −0,96), es generación.
-5. **¿El 99,56 % significa que el sistema acierta el estado real de la planta?** No. Mide concordancia con las etiquetas de K-Means. Sin las filas repetidas entre entrenamiento y prueba es 99,13 %.
+5. **¿El 99,56 % significa que el sistema acierta el estado real de la planta?** No. Mide concordancia con las etiquetas de K-Means. Sin las filas repetidas entre entrenamiento y prueba es 99,13 %, y entrenando con los años 1–2 y probando con el año 3 es 99,42 %.
 6. **¿Cómo entra una lectura nueva al sistema?** Por `POST /predict`, por lotes en `POST /predict/lote` o como archivo con `clasificar_lote.py`. Las tres usan la misma limpieza, escalador, modelo y reglas.
 7. **¿Usan clima o fase lunar?** No como predictores, porque el histórico no los trae. La API los registra como contexto, y con la fecha reconstruida desde `id` se podrían agregar.
+8. **Radiación y potencia están muy correlacionadas (−0,96), igual que temperatura ambiente y panel (0,97). ¿No pesan doble en K-Means?** En parte sí: el escalado iguala unidades, no elimina redundancia, y por eso la agrupación da más peso a los ejes de sol y de calor. Se mantienen las cuatro porque la diferencia entre ellas es justo lo que interesa: potencia que no acompaña a la radiación (sol sin generación) y panel que se aleja del ambiente (delta térmico). Quitar una variable de cada par ocultaría esos casos.
+9. **¿De dónde salen los umbrales de alerta?** De la distribución del histórico: 48 °C deja fuera al 2,65 % más caliente y un delta de 15 °C es el percentil 99; 400 W/m² es radiación claramente diurna, donde potencia ≥ 0 no tiene explicación normal. Son reglas para priorizar revisiones; su tasa de falsas alarmas solo se puede medir con eventos confirmados por la planta.
+10. **¿Y con datos futuros?** Entrenando con los dos primeros años y probando con el tercero, la exactitud es 99,42 % (F1 macro 0,9915).

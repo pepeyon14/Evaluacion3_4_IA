@@ -4,6 +4,7 @@ Usa el Random Forest y el escalador guardados por 02_entrenar_clasificador.py.
 Las mismas reglas se aplican a una lectura (POST /predict) o a un lote (POST /predict/lote);
 clasificar_lote.py reutiliza `diagnosticar` para procesar un archivo CSV.
 """
+import logging
 import os
 from typing import List, Optional
 
@@ -18,6 +19,13 @@ MODEL_PATH = os.path.join(BASE_DIR, "models", "clasificador_solar_rf.pkl")
 SCALER_PATH = os.path.join(BASE_DIR, "models", "scaler_solar.pkl")
 VARIABLES = ["Potencia", "Radiacion", "Temperatura", "Temperatura panel"]
 MAX_LOTE = 10_000
+RANGOS = {
+    "Potencia": (-10000, 1000),
+    "Radiacion": (-100, 2000),
+    "Temperatura": (-40, 70),
+    "Temperatura panel": (-40, 100),
+}
+logger = logging.getLogger(__name__)
 
 app = FastAPI(
     title="API de Segmentacion y Monitoreo Fotovoltaico - Planta Lechuzas",
@@ -69,6 +77,35 @@ ALERTA_TERMICA = "ALERTA TERMICA: Sobrecalentamiento en superficie del panel (pe
 SIN_ALERTA = "Sin anomalias"
 
 
+def validar_lecturas(df: pd.DataFrame) -> list[str]:
+    """Devuelve problemas de columnas y valores en las lecturas recibidas."""
+    problemas = []
+    faltantes = [columna for columna in VARIABLES if columna not in df.columns]
+    if faltantes:
+        problemas.append(f"Columnas faltantes: {', '.join(faltantes)}")
+    for columna in VARIABLES:
+        if columna not in df.columns:
+            continue
+        valores = pd.to_numeric(df[columna], errors="coerce")
+        invalidos = valores.isna() | ~np.isfinite(valores)
+        if invalidos.any():
+            indices = df.index[invalidos].tolist()[:5]
+            problemas.append(
+                f"{columna}: {int(invalidos.sum())} filas con valores no numericos, NaN o infinitos; "
+                f"indices: {indices}"
+            )
+            continue
+        minimo, maximo = RANGOS[columna]
+        fuera = (valores < minimo) | (valores > maximo)
+        if fuera.any():
+            indices = df.index[fuera].tolist()[:5]
+            problemas.append(
+                f"{columna}: {int(fuera.sum())} filas fuera de rango [{minimo}, {maximo}]; "
+                f"indices: {indices}"
+            )
+    return problemas
+
+
 def diagnosticar(lecturas: pd.DataFrame) -> pd.DataFrame:
     """Clasifica un DataFrame con las columnas de VARIABLES y agrega regimen, confianza y alertas."""
     faltantes = [c for c in VARIABLES if c not in lecturas.columns]
@@ -100,10 +137,22 @@ def diagnosticar(lecturas: pd.DataFrame) -> pd.DataFrame:
 
 class SensorFotovoltaicoInput(BaseModel):
     # Rangos amplios: rechazan valores imposibles sin descartar lecturas reales extremas
-    potencia: float = Field(..., alias="Potencia", ge=-10_000, le=1_000, description="Potencia registrada (W); negativo = generacion")
-    radiacion: float = Field(..., alias="Radiacion", ge=-100, le=2_000, description="Irradiancia solar (W/m2)")
-    temperatura: float = Field(..., alias="Temperatura", ge=-40, le=70, description="Temperatura ambiente (C)")
-    temperatura_panel: float = Field(..., alias="Temperatura panel", ge=-40, le=100, description="Temperatura del panel (C)")
+    potencia: float = Field(
+        ..., alias="Potencia", ge=RANGOS["Potencia"][0], le=RANGOS["Potencia"][1],
+        description="Potencia registrada (W); negativo = generacion",
+    )
+    radiacion: float = Field(
+        ..., alias="Radiacion", ge=RANGOS["Radiacion"][0], le=RANGOS["Radiacion"][1],
+        description="Irradiancia solar (W/m2)",
+    )
+    temperatura: float = Field(
+        ..., alias="Temperatura", ge=RANGOS["Temperatura"][0], le=RANGOS["Temperatura"][1],
+        description="Temperatura ambiente (C)",
+    )
+    temperatura_panel: float = Field(
+        ..., alias="Temperatura panel", ge=RANGOS["Temperatura panel"][0], le=RANGOS["Temperatura panel"][1],
+        description="Temperatura del panel (C)",
+    )
     condicion_climatica: Optional[str] = Field(
         default=None, description="Contexto opcional (no lo usa el modelo): Despejado, Nublado, Lluvia..."
     )
@@ -154,8 +203,9 @@ def predict_regimen_solar(data: SensorFotovoltaicoInput):
     try:
         fila = diagnosticar(_a_tabla([data])).iloc[0]
         return _respuesta(fila, data)
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception:
+        logger.exception("Error interno al clasificar la lectura")
+        raise HTTPException(status_code=500, detail="Error interno al clasificar la lectura")
 
 
 @app.post("/predict/lote")
@@ -173,5 +223,6 @@ def predict_lote(lecturas: List[SensorFotovoltaicoInput]):
             "alertas": int((tabla["alerta_operativa"] != SIN_ALERTA).sum()),
             "resultados": resultados,
         }
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception:
+        logger.exception("Error interno al clasificar la lectura")
+        raise HTTPException(status_code=500, detail="Error interno al clasificar la lectura")

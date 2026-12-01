@@ -418,16 +418,16 @@
       </section>
 
       <section class="slide" id="validacion" aria-labelledby="titulo-validacion"
-        data-note="La referencia son las etiquetas de K-Means, no estados confirmados por operadores. K-Means se ajustó con el histórico completo antes del split supervisado. Hay 10.522 vectores de prueba que coinciden exactamente con entrenamiento. Sin esas coincidencias la concordancia fue 99,13 %, todavía sobre el mismo histórico. Para una validación nueva, separar por periodo antes de ajustar los modelos y contrastar con eventos revisados.">
+        data-note="La referencia son las etiquetas de K-Means, no estados confirmados por operadores. K-Means se ajustó con el histórico completo antes del split supervisado. Hay 10.522 vectores de prueba que coinciden exactamente con entrenamiento. Sin esas coincidencias la concordancia fue 99,13 %. Como el id es el tiempo, también se entrenó un modelo aparte con los años 1 y 2 y se probó con las 35.040 lecturas del año 3: 99,42 %, F1 macro 0,9915. Ese modelo no se guarda; solo verifica que el resultado no depende de mezclar lecturas vecinas. Falta contrastar con eventos confirmados por la planta.">
         <p class="eyebrow">Evaluación 3 · Validación reproducible</p>
         <h2 id="titulo-validacion">¿Qué validamos?</h2>
         <p class="lead">Random Forest se evaluó con una división aleatoria estratificada 80/20 y semilla 42.</p>
         <div class="grid three slide-body">
-          <article class="card dark"><span class="label">Concordancia con K-Means</span><strong class="metric">99,56 <span class="unit">%</span></strong><p>20.952 aciertos y 92 errores en 21.044 filas de prueba. F1 macro 0,9936. Solo en filas nunca vistas: 99,13 %.</p></article>
+          <article class="card dark"><span class="label">Concordancia con K-Means</span><strong class="metric">99,56 <span class="unit">%</span></strong><p>20.952 aciertos y 92 errores en 21.044 filas de prueba. F1 macro 0,9936. Filas nunca vistas: 99,13 %. Entrenado con los años 1–2 y probado con el año 3: 99,42 %.</p></article>
           <article class="card"><span class="label">Verificación funcional</span><strong class="metric">19/19</strong><p>Comprobaciones de HTTP, lotes, latencia, reglas de alerta, entradas inválidas y reproducción de resultados.</p></article>
           <article class="card"><span class="label">Reproducibilidad</span><strong class="metric">0</strong><p>Diferencias entre las etiquetas históricas guardadas y las predicciones de K-Means sobre esas mismas filas con su escalador.</p></article>
         </div>
-        <p class="callout"><strong>Límite de la exactitud.</strong> Mide concordancia con etiquetas generadas en el mismo histórico. De los 92 errores, 49 fueron confusiones entre generación media y pico.</p>
+        <p class="callout"><strong>Límite de la exactitud.</strong> Mide concordancia con las etiquetas de K-Means, no con fallas confirmadas. De los 92 errores, 49 fueron confusiones entre generación media y pico.</p>
       </section>
 
       <section class="slide" id="errores" aria-labelledby="titulo-errores"
@@ -453,7 +453,7 @@
         <div class="grid three slide-body">
           <article class="card"><h3>Qué descubrimos</h3><p>Cuatro regímenes físicos: dos noches que separa la estación y dos niveles de generación. Calzan con la hora y el mes, que K-Means nunca vio.</p></article>
           <article class="card"><h3>Qué entregamos</h3><p>Un flujo de entrenamiento e inferencia reproducible y una API local que devuelve régimen y alertas por reglas.</p></article>
-          <article class="card dark"><h3>Qué falta validar</h3><p>Probar en periodos nuevos y contrastar las alertas con eventos de operación confirmados antes de integrarlas al monitoreo de planta.</p></article>
+          <article class="card dark"><h3>Qué falta validar</h3><p>El clasificador ya se probó con un año posterior (99,42 %). Falta contrastar las alertas con eventos de operación confirmados antes de integrarlas al monitoreo de planta.</p></article>
         </div>
         <p class="callout"><strong>Uso esperado.</strong> Apoyar la revisión de lecturas que combinan radiación alta con generación nula o temperatura elevada.</p>
       </section>
@@ -515,7 +515,7 @@
       </section>
 
       <section class="slide" id="temporal" aria-labelledby="titulo-temporal"
-        data-note="El id resultó ser el tiempo: 105.216 = 96 lecturas por día por 1.096 días. K-Means nunca vio esa columna. Aun así, la radiación máxima cae a las 13:30, de madrugada solo hay regímenes nocturnos, y la noche fría es el 98 % de las lecturas sin sol en julio y el 21 % en enero: invierno y verano del hemisferio sur. Se supone que la primera lectura es el 1 de enero a las 00:00; el resultado es coherente con esa suposición.">
+        data-note="El id resultó ser el tiempo: 105.216 = 96 lecturas por día por 1.096 días. K-Means nunca vio esa columna. Aun así, la radiación máxima cae a las 13:30, de madrugada solo hay regímenes nocturnos, y la noche fría es el 98 % de las lecturas sin sol en julio y el 21 % en enero, una asociación con el invierno y el verano del hemisferio sur. Se supone que la primera lectura es el 1 de enero a las 00:00; el resultado es coherente con esa suposición.">
         <p class="eyebrow">Respaldo · Validación con información que K-Means no vio</p>
         <h2 id="titulo-temporal">Los regímenes siguen al reloj y a las estaciones</h2>
         <div class="slide-body">
@@ -523,9 +523,9 @@
             <img class="fit" src="graficos/presentacion/validacion_temporal.png" alt="Izquierda: proporción de cada régimen por hora del día; de madrugada solo hay noche fría y noche templada, y la generación pico se concentra entre las 10 y las 18 horas. Derecha: entre las lecturas sin radiación, la noche fría pasa de 21 por ciento en enero a 98 por ciento en julio.">
           </figure>
           <div class="grid three spaced">
-            <article class="card dark"><span class="label">El id es el tiempo</span><strong class="metric">15 <span class="unit">min</span></strong><p>105.216 = 96 lecturas por día × 1.096 días. La radiación se repite cada 24 h (autocorrelación 0,87).</p></article>
+            <article class="card dark"><span class="label">El id es el tiempo</span><strong class="metric">15 <span class="unit">min</span></strong><p>105.216 = 96 lecturas por día × 1.096 días. La radiación tiene un ciclo de 24 h (autocorrelación 0,87).</p></article>
             <article class="card"><span class="label">Reloj</span><strong class="metric">13:30</strong><p>Hora de máxima radiación media, coherente con el mediodía solar en Chile.</p></article>
-            <article class="card"><span class="label">Estación</span><strong class="metric">98 % · 21 %</strong><p>Noche fría entre las lecturas sin sol, en julio y en enero: los grupos 0 y 1 separan invierno y verano.</p></article>
+            <article class="card"><span class="label">Estación</span><strong class="metric">98 % · 21 %</strong><p>Noche fría entre las lecturas sin sol, en julio y en enero: los grupos 0 y 1 se asocian con invierno y verano.</p></article>
           </div>
         </div>
       </section>

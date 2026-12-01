@@ -2,7 +2,7 @@ import os
 import joblib
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import classification_report, accuracy_score
+from sklearn.metrics import classification_report, accuracy_score, f1_score
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
@@ -69,3 +69,37 @@ joblib.dump(rf_classifier, os.path.join(MODELS_DIR, "clasificador_solar_rf.pkl")
 joblib.dump(scaler, os.path.join(MODELS_DIR, "scaler_solar.pkl"))
 
 print("[OK] Clasificador y escalador serializados exitosamente en 'Desafio_Lechuzas/models/'")
+
+
+# Validacion complementaria por tiempo; no modifica el modelo guardado arriba.
+print("\n=== Validacion cronologica (complementaria, no cambia el modelo guardado) ===")
+CSV_ORIGINAL = os.path.join(BASE_DIR, "10 - lechuzasdataset.csv")
+df_original = pd.read_csv(CSV_ORIGINAL)
+if len(df_original) != len(df):
+    raise ValueError("Los CSV original y etiquetado tienen distinta cantidad de filas")
+if not df_original["Potencia"].reset_index(drop=True).equals(df["Potencia"].reset_index(drop=True)):
+    raise ValueError("Potencia no coincide fila a fila entre los CSV original y etiquetado")
+
+ids = df_original["id"]
+mask_train = ids < 96 * 731
+mask_test = ids >= 96 * 731
+if int(mask_test.sum()) != 35_040:
+    raise ValueError(f"Se esperaban 35040 filas de prueba; se encontraron {int(mask_test.sum())}")
+X_temporal = df[FEATURE_COLS].copy()
+X_temporal["Radiacion"] = X_temporal["Radiacion"].clip(lower=0.0)
+X_train_t, X_test_t = X_temporal.loc[mask_train], X_temporal.loc[mask_test]
+y_train_t, y_test_t = y.loc[mask_train], y.loc[mask_test]
+scaler_t = StandardScaler()
+X_train_t_scaled = scaler_t.fit_transform(X_train_t.values)
+X_test_t_scaled = scaler_t.transform(X_test_t.values)
+rf_temporal = RandomForestClassifier(n_estimators=100, random_state=42, n_jobs=-1)
+rf_temporal.fit(X_train_t_scaled, y_train_t)
+y_pred_t = rf_temporal.predict(X_test_t_scaled)
+acc_t = accuracy_score(y_test_t, y_pred_t)
+f1_t = f1_score(y_test_t, y_pred_t, average="macro")
+errors_t = int((y_test_t.to_numpy() != y_pred_t).sum())
+print(f"Filas train: {len(X_train_t)}")
+print(f"Filas test: {len(X_test_t)}")
+print(f"Accuracy: {acc_t:.4f}")
+print(f"F1 macro: {f1_t:.4f}")
+print(f"Errores: {errors_t}")

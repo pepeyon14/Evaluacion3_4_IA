@@ -62,12 +62,13 @@ Las tres métricas internas prefieren k = 2, que solo separa lecturas con sol y 
 | 2 | Generación media | 14.492 (13,8 %) | 612,4 W/m² | −1.783,6 W | 21,0 °C | 25,3 °C |
 | 3 | Generación pico / Alta temp. panel | 17.713 (16,8 %) | 952,6 W/m² | −2.690,1 W | 32,0 °C | 39,5 °C |
 
-Los clusters 0 y 1 tienen mediana de radiación 0: los separa la temperatura. El `id` resultó ser el tiempo (una lectura cada 15 minutos durante 3 años) y permite comprobarlo: entre las lecturas sin sol, la noche fría es el 98 % en julio y el 21 % en enero.
+Los clusters 0 y 1 tienen mediana de radiación 0: los separa la temperatura. El `id` resultó ser el tiempo (una lectura cada 15 minutos durante 3 años) y permite contrastarlo: entre las lecturas sin sol, la noche fría es el 98 % en julio y el 21 % en enero, una asociación clara con la estación.
 
 ### Clasificador en producción
 
 - Exactitud en prueba (21.044 filas, 20 % estratificado): **99,56 %**; F1 macro 0,9936.
 - Solo en las 10.522 filas de prueba que no aparecen en entrenamiento: **99,13 %**.
+- Validación cronológica (entrena con los años 1 y 2, prueba con las 35.040 lecturas del año 3): **99,42 %**; F1 macro 0,9915. El modelo guardado sigue siendo el de la división aleatoria.
 - La exactitud mide concordancia con las etiquetas de K-Means, no con estados confirmados por operadores.
 - Latencia mediana de la API: ≈20 ms por consulta.
 
@@ -97,11 +98,13 @@ Con la API activa, Swagger queda en http://127.0.0.1:8000/docs. Para clasificar 
 .\.venv\Scripts\python.exe Desafio_Lechuzas\clasificar_lote.py lecturas_nuevas.csv
 ```
 
-El CSV de entrada necesita las columnas `Potencia`, `Radiacion`, `Temperatura` y `Temperatura panel`; el resultado agrega régimen, confianza, delta térmico y alertas.
+El CSV de entrada necesita las columnas `Potencia`, `Radiacion`, `Temperatura` y `Temperatura panel`; el resultado agrega régimen, confianza, delta térmico y alertas. Si faltan columnas o hay valores vacíos, no numéricos o fuera de rango, el script lo informa y no genera la salida.
 
 ### Reglas de alerta de la API
 
+Son reglas heurísticas que marcan lecturas para revisar, no diagnósticos confirmados:
+
 - **Eléctrica:** radiación > 400 W/m² y potencia ≥ 0 W (sol sin generación; 1.048 casos en el histórico).
-- **Térmica:** temperatura del panel ≥ 48 °C o panel − ambiente ≥ 15 °C.
+- **Térmica:** temperatura del panel ≥ 48 °C (el 2,65 % más caliente del histórico) o panel − ambiente ≥ 15 °C (percentil 99).
 
 La condición climática y la fase lunar se aceptan como contexto y se devuelven en la respuesta, pero el modelo no las usa porque el histórico no las contiene.
