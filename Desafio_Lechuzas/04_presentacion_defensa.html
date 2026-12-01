@@ -211,11 +211,10 @@
         <a href="#arquitectura"><span>09</span> Arquitectura</a>
         <a href="#validacion"><span>10</span> Validación</a>
         <a href="#errores"><span>11</span> Matriz de confusión</a>
-        <a href="#demo"><span>12</span> Demo en vivo</a>
-        <a href="#cierre"><span>13</span> Conclusiones</a>
+        <a href="#cierre"><span>12</span> Conclusiones</a>
         <p class="rail-title spaced">Defensa</p>
+        <a href="#demo"><span>13</span> Demo en vivo</a>
         <a href="#rubrica"><span>14</span> Rúbrica y evidencias</a>
-        <a href="#preguntas"><span>15</span> Preguntas técnicas</a>
       </nav>
     </aside>
 
@@ -444,9 +443,21 @@
         </div>
       </section>
 
+      <section class="slide" id="cierre" aria-labelledby="titulo-cierre"
+        data-note="Cierra con una frase sobre la utilidad de asignar contexto a las lecturas y priorizar su revisión. Distingue el valor operativo observado en la demo de cualquier ahorro o mejora de eficiencia, que el proyecto no midió.">
+        <p class="eyebrow">Evaluación 4 · Conclusiones</p>
+        <h2 id="titulo-cierre">De una medición aislada a un estado interpretable</h2>
+        <div class="grid three slide-body">
+          <article class="card"><h3>Qué descubrimos</h3><p>Cuatro regímenes que describen cambios de radiación, potencia registrada y temperatura en el histórico.</p></article>
+          <article class="card"><h3>Qué entregamos</h3><p>Un flujo de entrenamiento e inferencia reproducible y una API local que devuelve régimen y alertas por reglas.</p></article>
+          <article class="card dark"><h3>Qué falta validar</h3><p>Probar en periodos nuevos y contrastar las alertas con eventos de operación confirmados antes de integrarlas al monitoreo de planta.</p></article>
+        </div>
+        <p class="callout"><strong>Uso esperado.</strong> Apoyar la revisión de lecturas que combinan radiación alta con generación nula o temperatura elevada.</p>
+      </section>
+
       <section class="slide" id="demo" aria-labelledby="titulo-demo"
         data-note="Muestra primero generación pico y después el caso eléctrico. En el caso eléctrico el modelo asigna grupo 2 y la regla emite alerta crítica. La regla crítica tiene prioridad si las dos condiciones de alerta coinciden. Si Swagger falla, muestra la evidencia de la prueba anterior.">
-        <p class="eyebrow">Evaluación 4 · Demostración</p>
+        <p class="eyebrow">Respaldo · Demostración en vivo</p>
         <h2 id="titulo-demo">Una lectura, una respuesta</h2>
         <p class="lead">En Swagger, abre <code>POST /predict</code>, selecciona <strong>Try it out</strong>, pega el JSON y presiona <strong>Execute</strong>.</p>
         <div class="case-select" id="case-buttons" role="group" aria-label="Casos de demostración">
@@ -484,18 +495,6 @@
         </details>
       </section>
 
-      <section class="slide" id="cierre" aria-labelledby="titulo-cierre"
-        data-note="Cierra con una frase sobre la utilidad de asignar contexto a las lecturas y priorizar su revisión. Distingue el valor operativo observado en la demo de cualquier ahorro o mejora de eficiencia, que el proyecto no midió.">
-        <p class="eyebrow">Evaluación 4 · Conclusiones</p>
-        <h2 id="titulo-cierre">De una medición aislada a un estado interpretable</h2>
-        <div class="grid three slide-body">
-          <article class="card"><h3>Qué descubrimos</h3><p>Cuatro regímenes que describen cambios de radiación, potencia registrada y temperatura en el histórico.</p></article>
-          <article class="card"><h3>Qué entregamos</h3><p>Un flujo de entrenamiento e inferencia reproducible y una API local que devuelve régimen y alertas por reglas.</p></article>
-          <article class="card dark"><h3>Qué falta validar</h3><p>Probar en periodos nuevos y contrastar las alertas con eventos de operación confirmados antes de integrarlas al monitoreo de planta.</p></article>
-        </div>
-        <p class="callout"><strong>Uso esperado.</strong> Apoyar la revisión de lecturas que combinan radiación alta con generación nula o temperatura elevada.</p>
-      </section>
-
       <section class="slide" id="rubrica" aria-labelledby="titulo-rubrica"
         data-note="Esta lámina es de respaldo. Abre el archivo señalado si la profesora pide comprobar una decisión o un cálculo.">
         <p class="eyebrow">Respaldo · Entregables</p>
@@ -510,29 +509,9 @@
           <article class="card">
             <h3>Evaluación 4</h3>
             <p><strong>Presentación ejecutiva/técnica.</strong> Metodología, resultados, <a href="#hallazgo">hallazgos operativos</a> y <a href="#demo">demostración en Swagger</a>.</p>
-            <p class="spaced"><strong>Interrogación.</strong> <a href="#preguntas">Preguntas sobre teoría, métricas, decisiones de código y alcance</a>.</p>
+            <p class="spaced"><strong>Interrogación.</strong> Defensa oral sobre teoría, métricas, decisiones de código y alcance.</p>
             <p class="spaced fine">Fuente de las cifras: CSV de métricas, perfiles del CSV etiquetado y ejecución de pruebas del proyecto.</p>
           </article>
-        </div>
-      </section>
-
-      <section class="slide" id="preguntas" aria-labelledby="titulo-preguntas"
-        data-note="Responde primero con el dato observado. Luego aclara su alcance. Si preguntan por las dos alertas, el if/elif entrega prioridad a la eléctrica.">
-        <p class="eyebrow">Respaldo · Interrogación técnica</p>
-        <h2 id="titulo-preguntas">Preguntas técnicas</h2>
-        <div class="grid two slide-body">
-          <div>
-            <details><summary>¿Por qué agrupar y luego clasificar?</summary><p>Solo se implementó un algoritmo de agrupamiento: K-Means. Los grupos descubiertos sirven de etiquetas para la etapa supervisada. K-Means también puede asignar una lectura a su centroide más cercano. Random Forest permite demostrar la etapa de clasificación solicitada.</p></details>
-            <details><summary>¿Por qué cuatro si dos separa mejor?</summary><p>Con dos grupos fueron mejores la silueta, Davies–Bouldin y Calinski–Harabasz. Con cuatro distinguimos además la transición y dos niveles de generación con perfiles diferenciados. La caída de inercia ayuda a contextualizar la elección.</p></details>
-            <details><summary>¿Qué mide realmente el 99,56 %?</summary><p>Mide concordancia con etiquetas de K-Means en el 20 % de prueba. Las etiquetas se generaron con todo el histórico antes de dividir para entrenar el bosque. Se encontraron 10.522 vectores de prueba con coincidencia exacta en entrenamiento. En las filas sin esa coincidencia la concordancia fue 99,13 %.</p></details>
-            <details><summary>¿Por qué hay dos escaladores?</summary><p>K-Means se ajustó con el histórico y el bosque con su conjunto de entrenamiento. Cada modelo reutiliza los parámetros de escala que le corresponden. Los árboles no requieren escalado por sí mismos, pero el bosque ya entrenado espera la transformación que usó en su ajuste.</p></details>
-          </div>
-          <div>
-            <details><summary>¿Qué activa las alertas?</summary><p>La eléctrica requiere radiación limpia &gt; 400 W/m² y potencia ≥ 0 W. La térmica requiere panel ≥ 48 °C o diferencia panel–ambiente ≥ 15 °C. Si coinciden las dos, la eléctrica tiene prioridad. Son umbrales del prototipo.</p></details>
-            <details><summary>¿Qué significa la confianza del modelo?</summary><p>Es la salida de <code>predict_proba</code> del bosque para la clase elegida. La estimación no fue calibrada. Las alertas se calculan aparte mediante reglas explícitas.</p></details>
-            <details><summary>¿Cómo se incorporan el clima y la fase lunar?</summary><p>La API acepta ambos campos como contexto opcional. Variarlos con las mismas cuatro entradas de sensores conserva la predicción y su confianza.</p></details>
-            <details><summary>¿Qué falta para operar en planta?</summary><p>Validar con datos fuera del histórico, contrastar alertas con operadores, verificar unidades y convención de potencia, e integrar la ingesta de sensores y el seguimiento del servicio.</p></details>
-          </div>
         </div>
       </section>
     </main>
@@ -541,7 +520,7 @@
   <aside class="notes" id="speaker-notes" hidden aria-label="Notas del presentador"><p><strong>Notas</strong><span id="note-text"></span></p></aside>
   <footer class="controls">
     <button class="button" type="button" id="previous-slide" aria-label="Diapositiva anterior">← <span>Anterior</span></button>
-    <span class="status" id="slide-counter" aria-live="polite">1 / 15</span>
+    <span class="status" id="slide-counter" aria-live="polite">1 / 14</span>
     <div class="progress" aria-hidden="true"><span id="progress-fill"></span></div>
     <button class="button primary" type="button" id="next-slide" aria-label="Diapositiva siguiente"><span>Siguiente</span> →</button>
   </footer>
