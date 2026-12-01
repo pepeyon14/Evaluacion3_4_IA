@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Planta Lechuzas · Segmentación fotovoltaica</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #142c29; --muted: #4a625e; --paper: #f4f5ee; --white: #fff;
+      --line: #d5ded5; --green: #075848; --lime: #d9f279; --dark: #10362f;
+      --rail: 14rem; --radius: 1.1rem;
+      font: 16px/1.5 "Aptos", "Segoe UI", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { min-height: 100%; background: var(--paper); }
+    body { margin: 0; color: var(--ink); }
+    button, a { touch-action: manipulation; }
+    a { color: var(--green); }
+    button { font: inherit; cursor: pointer; }
+    button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid #1a8870; outline-offset: 3px; }
+    .topbar, .controls { display: flex; align-items: center; gap: .8rem; padding: .75rem clamp(.9rem, 3vw, 2.2rem); background: var(--white); }
+    .topbar { border-bottom: 1px solid var(--line); min-height: 3.75rem; }
+    .brand { display: flex; align-items: center; gap: .65rem; margin-right: auto; font-weight: 750; }
+    .brand-mark { width: .9rem; height: .9rem; border-radius: .2rem; background: var(--green); box-shadow: inset 0 0 0 .2rem var(--lime); }
+    .layout { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); min-height: calc(100svh - 7.5rem); }
+    .rail { background: #edf1e8; border-right: 1px solid var(--line); padding: 1.55rem .85rem; }
+    .rail-title { color: var(--muted); margin: 0 0 .55rem .65rem; font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 750; }
+    .rail a { text-decoration: none; color: var(--ink); display: flex; align-items: baseline; gap: .55rem; padding: .47rem .62rem; margin: .13rem 0; border-radius: .52rem; font-size: .9rem; }
+    .rail a:hover { background: #dfe9dc; }
+    .rail a[aria-current="page"] { background: var(--dark); color: #fff; }
+    .rail a span { color: var(--muted); font-variant-numeric: tabular-nums; font-size: .72rem; }
+    .rail a[aria-current="page"] span { color: var(--lime); }
+    main { min-width: 0; display: grid; align-items: center; }
+    .slide { width: min(100%, 82rem); margin: auto; padding: clamp(1.15rem, 3.35vw, 3.5rem); }
+    .eyebrow { margin: 0 0 .55rem; font-size: .78rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; color: var(--green); }
+    h1, h2, h3, p, figure { margin: 0; }
+    h1, h2 { font-weight: 760; letter-spacing: -.055em; line-height: 1.04; text-wrap: balance; }
+    h1 { font-size: clamp(2.7rem, 5.3vw, 6.15rem); max-width: 12ch; }
+    h2 { font-size: clamp(2.05rem, 3.45vw, 4rem); margin-bottom: .65rem; }
+    h3 { font-size: clamp(1.04rem, 1.45vw, 1.4rem); line-height: 1.2; margin-bottom: .35rem; letter-spacing: -.02em; }
+    .lead { color: var(--muted); font-size: clamp(1rem, 1.46vw, 1.3rem); max-width: 66ch; margin-bottom: 1.4rem; }
+    .slide-body { margin-top: 1.15rem; }
+    .grid { display: grid; gap: .85rem; }
+    .two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .card, .table-wrap, .graph, .case-info { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(.85rem, 1.55vw, 1.42rem); }
+    .card p, .flow p, .case-info p { color: var(--muted); }
+    .card.dark, .hero-panel, .case-payload { background: var(--dark); color: #fff; border-color: var(--dark); }
+    .dark p { color: #deebe1; }
+    .dark .metric { color: var(--lime); }
+    .metric { color: var(--green); font-size: clamp(1.8rem, 3.2vw, 3.55rem); font-weight: 780; letter-spacing: -.06em; line-height: 1.08; display: block; font-variant-numeric: tabular-nums; margin: .18rem 0 .5rem; }
+    .unit { font-size: .49em; font-weight: 700; white-space: nowrap; letter-spacing: 0; }
+    .label { display: block; font-size: .73rem; text-transform: uppercase; letter-spacing: .09em; font-weight: 800; margin-bottom: .45rem; }
+    .callout { border-radius: .65rem; background: #e6edd9; padding: .75rem .95rem; margin-top: .9rem; font-size: .97rem; }
+    .fine { color: var(--muted); font-size: .87rem; }
+    .spaced { margin-top: .85rem; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: clamp(1rem, 3.2vw, 3.65rem); align-items: center; }
+    .hero .lead { margin: 1rem 0 1.4rem; max-width: 43ch; }
+    .hero-panel { display: grid; grid-template-rows: auto 1fr auto; min-height: 24rem; padding: clamp(1rem, 2.7vw, 2.5rem); border-radius: 1.45rem; overflow: hidden; }
+    .hero-panel .label { color: var(--lime); }
+    .solar-figure { display: grid; align-content: center; justify-items: center; position: relative; min-height: 11rem; margin: 1rem 0; isolation: isolate; }
+    .solar-figure::before { content: ""; width: 5.5rem; height: 5.5rem; border-radius: 50%; background: var(--lime); position: absolute; top: .15rem; right: 11%; z-index: -1; box-shadow: 0 0 0 .58rem #41644c, 0 0 0 1.15rem #2d5346; }
+    .panel-cells { width: min(84%, 19rem); height: 7.25rem; transform: skewX(-19deg) translateY(.9rem); border: 3px solid #b3cfc1; border-radius: .3rem; background: repeating-linear-gradient(90deg, transparent 0 calc(16.666% - 1px), #78a49a calc(16.666% - 1px) 16.666%), repeating-linear-gradient(0deg, #17463e 0 calc(25% - 1px), #78a49a calc(25% - 1px) 25%); box-shadow: .8rem .85rem 0 #0b2d28; }
+    .hero-stats { display: grid; grid-template-columns: 1.3fr 1fr; gap: .85rem; border-top: 1px solid #628178; padding-top: .8rem; }
+    .hero-stats .metric { color: var(--lime); margin: 0; }
+    .hero-stats small { color: #deebe1; font-size: .87rem; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; border: 1px solid var(--line); border-radius: .65rem; color: var(--ink); background: var(--white); padding: .45rem .85rem; text-decoration: none; font-weight: 700; white-space: nowrap; }
+    .button:hover { background: #e8efe5; }
+    .button.primary, .case-select button[aria-pressed="true"] { color: #fff; background: var(--green); border-color: var(--green); }
+    .button.primary:hover, .case-select button[aria-pressed="true"]:hover { background: #064737; }
+    .button:disabled { cursor: default; opacity: .36; }
+    .model-title { margin: .1rem 0 .7rem; }
+    .map { display: grid; grid-template-columns: 2fr 1fr; gap: .85rem; align-items: stretch; }
+    .map-group { border: 1px solid var(--line); border-radius: var(--radius); padding: .7rem; background: #e8eee3; }
+    .map-group > .label { margin-left: .35rem; }
+    .map-group .grid { height: calc(100% - 1.55rem); }
+    .map-group .card { padding: 1rem; }
+    .map dl { margin: .7rem 0 0; font-size: .92rem; }
+    .map dt { font-weight: 750; margin-top: .38rem; }
+    .map dd { margin: 0; color: var(--muted); }
+    .map .dark dd { color: #deebe1; }
+    .plot-and-table { display: grid; grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr); gap: .85rem; align-items: stretch; }
+    .graph { padding: .95rem; }
+    .graph figcaption { font-size: .9rem; color: var(--muted); }
+    canvas { display: block; width: 100%; height: clamp(12rem, 23vh, 16rem); }
+    .graph img { display: block; width: 100%; height: auto; margin: .35rem 0 .45rem; }
+    .graph img.fit { max-height: 44vh; object-fit: contain; }
+    .graph img.fit.short { max-height: 23vh; margin: 0 auto; }
+    .graph img.fit.hist { max-height: 24vh; }
+    .side { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: .85rem; align-items: stretch; }
+    .side .stack { display: grid; gap: .85rem; align-content: start; }
+    .table-wrap { overflow-x: auto; padding: .65rem .9rem; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .92rem; }
+    th, td { text-align: left; padding: .55rem .64rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    thead th { color: var(--muted); font-weight: 750; }
+    tbody tr:last-child > * { border-bottom: 0; }
+    tbody tr.chosen { background: #e6edd9; font-weight: 730; }
+    .regimes th, .regimes td { padding: .74rem .7rem; }
+    .regimes tbody th { white-space: normal; }
+    .regimes th:first-child { min-width: 9.5rem; }
+    .bar { min-width: 4rem; width: min(11vw, 9rem); height: .33rem; border-radius: 999px; background: #dce7da; margin-top: .27rem; }
+    .bar span { display: block; height: 100%; background: #18745e; border-radius: inherit; }
+    .flow { list-style: none; margin: .55rem 0 1.02rem; padding: 0; display: grid; color: var(--ink); }
+    .flow li { background: #fff; border: 1px solid var(--line); position: relative; border-radius: .75rem; padding: .72rem .85rem; }
+    .flow li strong { display: block; line-height: 1.2; margin-bottom: .23rem; }
+    .flow li p { font-size: .9rem; line-height: 1.35; }
+    .flow li:not(:last-child)::after { content: "→"; position: absolute; top: 50%; right: -.78rem; transform: translate(50%, -50%); color: var(--green); font-weight: 800; z-index: 1; }
+    code, pre { font-family: "Cascadia Mono", Consolas, monospace; }
+    code { font-size: .9em; overflow-wrap: anywhere; }
+    .case-select { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: .75rem; }
+    .case-payload { border-radius: var(--radius); padding: 1rem; }
+    .case-payload .label { color: var(--lime); margin: 0; }
+    .payload-head { display: flex; align-items: center; justify-content: space-between; gap: .45rem; min-height: 2.25rem; }
+    .payload-head .button { padding: .3rem .6rem; font-size: .85rem; }
+    pre { font-size: .92rem; line-height: 1.55; margin: .55rem 0 0; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .case-info .metric { font-size: clamp(1.4rem, 2.25vw, 2.55rem); }
+    .case-info .fine { margin-top: .55rem; }
+    .demo-actions { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; margin-top: .75rem; }
+    details { border: 1px solid var(--line); border-radius: .65rem; background: #fff; padding: .61rem .81rem; margin: .5rem 0; }
+    summary { cursor: pointer; font-weight: 725; }
+    details > p, details > pre { margin-top: .48rem; font-size: .9rem; color: var(--muted); }
+    .controls { position: sticky; z-index: 2; bottom: 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+    .controls .status { color: var(--muted); font-variant-numeric: tabular-nums; font-size: .88rem; }
+    .progress { height: .36rem; background: #e1e8de; border-radius: 1rem; flex: 1; min-width: 3rem; overflow: hidden; }
+    .progress span { height: 100%; width: 0; display: block; background: #18745e; }
+    .notes { border-top: 1px solid var(--line); background: #e6edd9; padding: .75rem 1.1rem; }
+    .notes p { max-width: 102ch; }
+    .notes strong { margin-right: .45rem; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    :fullscreen .rail, .projection .rail { display: none; }
+    :fullscreen .layout, .projection .layout { grid-template-columns: minmax(0, 1fr); }
+    :fullscreen .slide, .projection .slide { width: min(100%, 92rem); }
+    .index-toggle { display: none; }
+    noscript p { padding: .6rem 1.1rem; background: #e6edd9; }
+    @media (max-width: 1060px) {
+      :root { --rail: 11.4rem; }
+      .four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .flow.four li:nth-child(2)::after { display: none; }
+    }
+    @media (max-width: 860px) {
+      .layout { display: block; min-height: calc(100svh - 7.5rem); }
+      .rail { display: none; border: 0; border-bottom: 1px solid var(--line); padding: .7rem; }
+      .rail.is-open { display: block; }
+      .index-toggle { display: inline-flex; }
+      .rail nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+      .rail-title { grid-column: 1 / -1; }
+      .rail a { margin: 0; }
+      .plot-and-table, .side { grid-template-columns: minmax(0, 1fr); }
+      .hero-panel { min-height: 20rem; }
+    }
+    @media (max-width: 585px) {
+      .hero, .two, .three, .map { grid-template-columns: minmax(0, 1fr); }
+      .topbar, .controls { gap: .44rem; flex-wrap: wrap; }
+      .brand { font-size: .88rem; }
+      .brand-mark { display: none; }
+      .topbar .button, .controls .button { font-size: .85rem; padding: .38rem .55rem; }
+      .case-select .button { font-size: .86rem; }
+      .flow.three li:not(:last-child)::after { content: "↓"; top: auto; right: 50%; bottom: -.86rem; transform: translateX(50%); }
+      .slide { padding-block: 1.45rem 1.75rem; }
+      th, td { padding-inline: .43rem; }
+    }
+    @media (max-height: 790px) and (min-width: 861px) {
+      .slide { padding-block: 1.35rem; }
+      h2 { font-size: clamp(2rem, 3.2vw, 3.45rem); }
+      .lead { margin-bottom: .82rem; }
+      .slide-body { margin-top: .8rem; }
+    }
+    @page { size: A4 landscape; margin: 10mm; }
+    @media print {
+      body, html { background: #fff; color: #000; }
+      body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .rail, .topbar, .controls, .notes, .case-select, .payload-head .button, .demo-actions, noscript { display: none !important; }
+      .layout, main { display: block; }
+      .slide, .slide[hidden] { display: block !important; width: 100%; margin: 0; padding: 6mm; break-after: page; }
+      .slide:last-child { break-after: auto; }
+      .card, figure, table, details, .flow { break-inside: avoid; }
+      h1 { font-size: 49pt; }
+      h2 { font-size: 28pt; }
+      .lead { font-size: 12pt; }
+      canvas { height: 44mm; }
+      .graph img.fit { max-height: 120mm; }
+      .hero-panel { min-height: 16rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Planta Lechuzas</div>
+    <button class="button index-toggle" type="button" id="index-button" aria-controls="slide-index" aria-expanded="false">Índice</button>
+    <button class="button" type="button" id="notes-button" aria-controls="speaker-notes" aria-expanded="false" title="Mostrar u ocultar notas (N)">Notas</button>
+    <button class="button" type="button" id="fullscreen-button" aria-pressed="false" title="Cambiar modo de presentación (F)">Pantalla completa</button>
+  </header>
+
+  <noscript><p>Las diapositivas aparecen en secuencia. Activa JavaScript para usar las flechas, las notas y los casos interactivos.</p></noscript>
+
+  <div class="layout">
+    <aside class="rail" id="slide-index">
+      <nav aria-label="Diapositivas">
+        <p class="rail-title">Presentación</p>
+        <a href="#inicio"><span>01</span> Portada</a>
+        <a href="#mapa"><span>02</span> Mapa conceptual</a>
+        <a href="#datos"><span>03</span> Datos y preparación</a>
+        <a href="#exploracion"><span>04</span> Exploración visual</a>
+        <a href="#seleccion"><span>05</span> Elección de k</a>
+        <a href="#regimenes"><span>06</span> Cuatro regímenes</a>
+        <a href="#mapa-regimenes"><span>07</span> Regímenes en el plano</a>
+        <a href="#hallazgo"><span>08</span> Sol sin generación</a>
+        <a href="#arquitectura"><span>09</span> Arquitectura</a>
+        <a href="#validacion"><span>10</span> Validación</a>
+        <a href="#errores"><span>11</span> Matriz de confusión</a>
+        <a href="#demo"><span>12</span> Demo en vivo</a>
+        <a href="#cierre"><span>13</span> Conclusiones</a>
+        <p class="rail-title spaced">Defensa</p>
+        <a href="#rubrica"><span>14</span> Rúbrica y evidencias</a>
+        <a href="#preguntas"><span>15</span> Preguntas técnicas</a>
+      </nav>
+    </aside>
+
+    <main id="presentacion">
+      <section class="slide" id="inicio" aria-labelledby="titulo-inicio"
+        data-note="Apertura. Explica que el histórico contiene lecturas de sensores sin una columna de estado. El objetivo es descubrir regímenes y asignarlos en forma automática a nuevas lecturas.">
+        <div class="hero">
+          <div>
+            <p class="eyebrow">Inteligencia Artificial · Evaluaciones 3 y 4</p>
+            <h1 id="titulo-inicio">Segmentación fotovoltaica</h1>
+            <p class="lead">De las lecturas de sensores a la clasificación automática del estado operativo de la planta.</p>
+            <a class="button primary" href="#mapa">Iniciar presentación <span aria-hidden="true">→</span></a>
+          </div>
+          <figure class="hero-panel">
+            <figcaption class="label">Planta Lechuzas</figcaption>
+            <div class="solar-figure" aria-hidden="true"><div class="panel-cells"></div></div>
+            <div class="hero-stats">
+              <div><strong class="metric">105.216</strong><small>lecturas históricas</small></div>
+              <div><strong class="metric">4</strong><small>regímenes operativos</small></div>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <section class="slide" id="mapa" aria-labelledby="titulo-mapa"
+        data-note="K-Means es el único algoritmo de agrupamiento implementado. El jerárquico forma un dendrograma para explorar la jerarquía. Random Forest aprende a clasificar a partir de las etiquetas generadas por K-Means.">
+        <p class="eyebrow">Evaluación 3 · Mapa conceptual</p>
+        <h2 id="titulo-mapa">Descubrir grupos y clasificar lecturas</h2>
+        <div class="map slide-body">
+          <div class="map-group">
+            <p class="label">Agrupamiento · Aprendizaje no supervisado</p>
+            <div class="grid two">
+              <article class="card">
+                <h3>K-Means</h3>
+                <p>Asigna cada lectura al centroide más cercano y vuelve a calcular los centros para reducir la inercia.</p>
+                <dl>
+                  <dt>Ventaja</dt><dd>Centroides interpretables y adecuado para un conjunto grande.</dd>
+                  <dt>Límite</dt><dd>Requiere fijar <i>k</i>. Es sensible a escala e inicialización.</dd>
+                  <dt>Uso aquí</dt><dd>Descubrir regímenes fotovoltaicos.</dd>
+                </dl>
+              </article>
+              <article class="card">
+                <h3>Jerárquico aglomerativo</h3>
+                <p>Fusiona grupos según su distancia y el criterio de enlace. El dendrograma registra las fusiones.</p>
+                <dl>
+                  <dt>Ventaja</dt><dd>Permite explorar agrupamientos a distintos niveles.</dd>
+                  <dt>Límite</dt><dd>Las fusiones son irreversibles y el costo crece con el volumen: con 105.216 filas, la matriz completa de distancias ocuparía unos 88 GB en float64.</dd>
+                  <dt>Caso de uso</dt><dd>Explorar una muestra y observar relaciones entre grupos.</dd>
+                </dl>
+              </article>
+            </div>
+          </div>
+          <div class="map-group">
+            <p class="label">Clasificación · Aprendizaje supervisado</p>
+            <div class="card dark">
+              <h3>Random Forest</h3>
+              <p>Combina árboles de decisión entrenados con las etiquetas que produce K-Means.</p>
+              <dl>
+                <dt>Ventaja</dt><dd>Puede aprender relaciones no lineales.</dd>
+                <dt>Límite</dt><dd>Su evaluación depende de la calidad de las etiquetas.</dd>
+                <dt>Uso aquí</dt><dd>Asignar un régimen a cada nueva lectura de la API.</dd>
+              </dl>
+            </div>
+          </div>
+        </div>
+        <p class="callout"><strong>Métricas.</strong> El agrupamiento usa silueta, Davies–Bouldin y Calinski–Harabasz. La clasificación usa exactitud, F1 y matriz de confusión frente a las etiquetas de K-Means.</p>
+      </section>
+
+      <section class="slide" id="datos" aria-labelledby="titulo-datos"
+        data-note="La radiación negativa del sensor se trunca a cero y las filas se conservan. El signo de potencia se conserva durante el entrenamiento. El signo negativo como generación es la interpretación operativa usada por la demo y debe contrastarse con la instrumentación.">
+        <p class="eyebrow">Evaluación 3 · EDA y preprocesamiento</p>
+        <h2 id="titulo-datos">De cinco columnas a cuatro variables</h2>
+        <p class="lead">Potencia (W), radiación (W/m²), temperatura ambiente (°C) y temperatura del panel (°C).</p>
+        <div class="grid three slide-body">
+          <article class="card"><span class="label">Inspección</span><strong class="metric">0</strong><h3>Valores nulos</h3><p>Se revisaron 105.216 filas. Se quitó <code>id</code> porque su orden no describe un estado físico.</p></article>
+          <article class="card"><span class="label">Limpieza</span><strong class="metric">45.142</strong><h3>Lecturas de radiación negativas</h3><p>Se llevaron a 0 W/m² y se conservaron las filas. La API aplica el mismo criterio.</p></article>
+          <article class="card dark"><span class="label">Escalamiento</span><strong class="metric">z = (x − μ) / σ</strong><h3>StandardScaler</h3><p>Centra y escala cada variable para calcular las distancias de K-Means.</p></article>
+        </div>
+        <p class="callout"><strong>Potencia y radiación.</strong> Su correlación en los datos crudos es aproximadamente −0,96. El entrenamiento conserva los signos y la API presenta la magnitud de las lecturas de potencia negativas como generación estimada.</p>
+      </section>
+
+      <section class="slide" id="exploracion" aria-labelledby="titulo-exploracion"
+        data-note="Los picos en 0 W y 0 W/m² son la noche: casi la mitad del histórico. Las dos temperaturas están muy correlacionadas, así que aportan información parecida a las distancias. La correlación −0,96 entre radiación y potencia respalda leer el signo negativo como generación.">
+        <p class="eyebrow">Evaluación 3 · Análisis exploratorio</p>
+        <h2 id="titulo-exploracion">Qué muestran los sensores</h2>
+        <div class="slide-body">
+          <figure class="graph">
+            <h3>Distribución de las variables originales</h3>
+            <img class="fit hist" src="graficos/presentacion/eda_histogramas.png" alt="Histogramas de potencia, radiación, temperatura ambiente y temperatura del panel. Potencia y radiación concentran unos 55 mil registros cerca de cero.">
+            <figcaption>105.216 registros. La acumulación en 0 W y 0 W/m² corresponde a la operación nocturna.</figcaption>
+          </figure>
+          <div class="grid three spaced">
+            <figure class="graph">
+              <img class="fit short" src="graficos/presentacion/eda_correlacion.png" alt="Matriz de correlación: potencia y radiación −0,96; temperatura ambiente y del panel 0,97.">
+            </figure>
+            <article class="card dark"><span class="label">Radiación y potencia</span><strong class="metric">−0,96</strong><p>Más radiación, potencia más negativa: el signo negativo se lee como generación.</p></article>
+            <article class="card"><span class="label">Ambiente y panel</span><strong class="metric">0,97</strong><p>Las dos temperaturas aportan información parcialmente redundante a las distancias de K-Means.</p></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" id="seleccion" aria-labelledby="titulo-seleccion"
+        data-note="Parte por reconocer que k=2 lidera las tres métricas de separación. Con k=4 distinguimos dos niveles de generación y dos estados de baja radiación. El codo muestra rendimientos decrecientes, no prueba un óptimo universal. La silueta se estimó con 10.000 filas aleatorias.">
+        <p class="eyebrow">Evaluación 3 · Selección del modelo</p>
+        <h2 id="titulo-seleccion">¿Por qué cuatro grupos?</h2>
+        <p class="lead">Evaluamos de 2 a 6 grupos. Elegimos cuatro para distinguir regímenes operativos con más detalle.</p>
+        <div class="plot-and-table slide-body">
+          <figure class="graph">
+            <h3 id="plot-title">Inercia por cantidad de grupos</h3>
+            <canvas id="elbow-chart" role="img" aria-labelledby="plot-title" aria-describedby="elbow-caption">La inercia baja de 102.651,4 con dos grupos a 37.498,4 con seis. Con cuatro grupos es 53.214,3.</canvas>
+            <figcaption id="elbow-caption">De 3 a 4 grupos la inercia baja 26,4 %. De 4 a 5 baja 16,2 %.</figcaption>
+          </figure>
+          <div class="table-wrap">
+            <table>
+              <caption class="visually-hidden">Métricas internas de K-Means</caption>
+              <thead><tr><th scope="col">k</th><th scope="col">Silueta ↑</th><th scope="col">DB ↓</th><th scope="col">CH ↑</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">2</th><td>0,6910</td><td>0,4902</td><td>326.156,8</td></tr>
+                <tr><th scope="row">3</th><td>0,5794</td><td>0,8139</td><td>253.772,4</td></tr>
+                <tr class="chosen"><th scope="row">4</th><td>0,4345</td><td>0,8740</td><td>242.304,7</td></tr>
+                <tr><th scope="row">5</th><td>0,4117</td><td>0,9225</td><td>221.811,7</td></tr>
+                <tr><th scope="row">6</th><td>0,4247</td><td>0,9171</td><td>215.126,4</td></tr>
+              </tbody>
+            </table>
+            <p class="fine spaced">DB = Davies–Bouldin. CH = Calinski–Harabasz. Silueta estimada con una muestra aleatoria de 10.000 filas.</p>
+          </div>
+        </div>
+        <p class="callout"><strong>Decisión operativa.</strong> Con <i>k</i> = 2 la separación es mayor según los tres índices. Con <i>k</i> = 4 podemos diferenciar espera, transición, generación media y pico.</p>
+      </section>
+
+      <section class="slide" id="regimenes" aria-labelledby="titulo-regimenes"
+        data-note="Las filas muestran medias de las observaciones asignadas, en unidades originales. Los grupos se numeraron por radiación promedio. Los nombres describen perfiles típicos. Sin hora ni meteorología en el CSV, una lectura de baja radiación no permite identificar por sí sola si ocurrió al amanecer, atardecer o con nubosidad.">
+        <p class="eyebrow">Evaluación 3 · Interpretación de resultados</p>
+        <h2 id="titulo-regimenes">Cuatro perfiles operativos</h2>
+        <p class="lead">Medias por grupo, ordenadas de menor a mayor radiación. La potencia mantiene el signo del registro original.</p>
+        <div class="table-wrap slide-body">
+          <table class="regimes">
+            <caption class="visually-hidden">Tamaño y variables promedio de cada régimen</caption>
+            <thead><tr><th scope="col">Régimen</th><th scope="col">Registros</th><th scope="col">Radiación</th><th scope="col">Potencia</th><th scope="col">Ambiente</th><th scope="col">Panel</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">0 · Nocturno / espera</th><td>43.012 · 40,9 %<div class="bar" aria-hidden="true"><span style="width:40.9%"></span></div></td><td>11,5 W/m²</td><td>−32,5 W</td><td>6,6 °C</td><td>5,8 °C</td></tr>
+              <tr><th scope="row">1 · Baja radiación</th><td>29.999 · 28,5 %<div class="bar" aria-hidden="true"><span style="width:28.5%"></span></div></td><td>60,0 W/m²</td><td>−163,6 W</td><td>15,0 °C</td><td>15,0 °C</td></tr>
+              <tr><th scope="row">2 · Generación media</th><td>14.492 · 13,8 %<div class="bar" aria-hidden="true"><span style="width:13.8%"></span></div></td><td>612,4 W/m²</td><td>−1.783,6 W</td><td>21,0 °C</td><td>25,3 °C</td></tr>
+              <tr class="chosen"><th scope="row">3 · Generación pico</th><td>17.713 · 16,8 %<div class="bar" aria-hidden="true"><span style="width:16.8%"></span></div></td><td>952,6 W/m²</td><td>−2.690,1 W</td><td>32,0 °C</td><td>39,5 °C</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="callout"><strong>Hallazgo operativo.</strong> En generación pico, el panel promedia 7,5 °C más que el ambiente. Este perfil ayuda a contextualizar una lectura de alta generación al vigilar su temperatura.</p>
+      </section>
+
+      <section class="slide" id="mapa-regimenes" aria-labelledby="titulo-mapa-regimenes"
+        data-note="Cada punto es una lectura de una muestra de 20.000. Los regímenes avanzan por la diagonal radiación–potencia. El solapamiento entre media y pico explica la mayor parte de los errores del clasificador. A la derecha, el régimen pico concentra las diferencias térmicas más altas.">
+        <p class="eyebrow">Evaluación 3 · Interpretación de resultados</p>
+        <h2 id="titulo-mapa-regimenes">Los regímenes en el plano de los sensores</h2>
+        <p class="lead">Muestra aleatoria de 20.000 lecturas, coloreadas por el grupo que asignó K-Means.</p>
+        <figure class="graph slide-body">
+          <img class="fit" src="graficos/presentacion/regimenes_dispersion.png" alt="Dos gráficos de dispersión. Izquierda: radiación contra potencia, los cuatro regímenes avanzan por una diagonal. Derecha: radiación contra diferencia térmica panel menos ambiente, el régimen pico concentra los valores más altos.">
+          <figcaption>Media y pico se solapan entre 600 y 900 W/m²: ahí se concentran las confusiones del clasificador.</figcaption>
+        </figure>
+      </section>
+
+      <section class="slide" id="hallazgo" aria-labelledby="titulo-hallazgo"
+        data-note="Este es el hallazgo que motiva la alerta eléctrica. Hay 1.048 lecturas con más de 400 W/m² y potencia mayor o igual a cero. K-Means no las separa en un grupo propio: las reparte entre baja radiación, media y pico. Por eso la detección se hace con una regla explícita y no con el régimen.">
+        <p class="eyebrow">Evaluación 4 · Hallazgo operativo</p>
+        <h2 id="titulo-hallazgo">Sol sin generación eléctrica</h2>
+        <div class="side slide-body">
+          <figure class="graph">
+            <img class="fit" src="graficos/presentacion/hallazgo_sin_generacion.png" alt="Dispersión de radiación contra potencia. En rojo, una línea horizontal en 0 W entre 400 y 1.260 W/m²: lecturas con radiación alta y sin generación.">
+          </figure>
+          <div class="stack">
+            <article class="card dark"><span class="label">Lecturas detectadas</span><strong class="metric">1.048</strong><p>Radiación mayor que 400 W/m² y potencia mayor o igual a 0 W.</p></article>
+            <article class="card"><span class="label">Grupo asignado por K-Means</span><p><strong>58</strong> en baja radiación, <strong>590</strong> en generación media y <strong>400</strong> en generación pico.</p><p class="fine spaced">Ningún régimen las aísla. Por eso la API las detecta con una regla explícita de alerta eléctrica.</p></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" id="arquitectura" aria-labelledby="titulo-arquitectura"
+        data-note="En el bloque histórico, el escalador de K-Means se guarda junto a su modelo. El escalador de Random Forest se ajusta solo con entrenamiento. En la API se reutiliza ese escalador sin reajustarlo. Señala la separación entre predicción y reglas.">
+        <p class="eyebrow">Evaluaciones 3 y 4 · Automatización</p>
+        <h2 id="titulo-arquitectura">Del histórico a la API</h2>
+        <div class="slide-body">
+          <h3>Entrenamiento con el histórico</h3>
+          <ol class="flow grid four">
+            <li><strong>CSV de sensores</strong><p>Inspección y limpieza</p></li>
+            <li><strong>Escalador de K-Means</strong><p>Cálculo de distancias comparables</p></li>
+            <li><strong>K-Means</strong><p>Genera las cuatro etiquetas</p></li>
+            <li><strong>Random Forest</strong><p>100 árboles y escalador propio ajustado con entrenamiento</p></li>
+          </ol>
+          <h3>Inferencia para una lectura nueva</h3>
+          <ol class="flow grid four">
+            <li><strong><code>POST /predict</code></strong><p>JSON con cuatro variables requeridas</p></li>
+            <li><strong>FastAPI</strong><p>Validación, limpieza y escalador guardado del bosque</p></li>
+            <li><strong>Clasificador</strong><p>Régimen y confianza del modelo</p></li>
+            <li><strong>Reglas operativas</strong><p>Agregan alerta a la respuesta JSON</p></li>
+          </ol>
+        </div>
+        <p class="callout"><strong>Alcance demostrado.</strong> Inferencia reproducible por HTTP en entorno local. Clima y fase lunar se devuelven como contexto opcional.</p>
+      </section>
+
+      <section class="slide" id="validacion" aria-labelledby="titulo-validacion"
+        data-note="La referencia son las etiquetas de K-Means, no estados confirmados por operadores. K-Means se ajustó con el histórico completo antes del split supervisado. Hay 10.522 vectores de prueba que coinciden exactamente con entrenamiento. Sin esas coincidencias la concordancia fue 99,13 %, todavía sobre el mismo histórico. Para una validación nueva, separar por periodo antes de ajustar los modelos y contrastar con eventos revisados.">
+        <p class="eyebrow">Evaluación 3 · Validación reproducible</p>
+        <h2 id="titulo-validacion">¿Qué validamos?</h2>
+        <p class="lead">Random Forest se evaluó con una división aleatoria estratificada 80/20 y semilla 42.</p>
+        <div class="grid three slide-body">
+          <article class="card dark"><span class="label">Concordancia con K-Means</span><strong class="metric">99,56 <span class="unit">%</span></strong><p>20.952 aciertos y 92 errores en 21.044 filas de prueba. F1 macro de 0,9936.</p></article>
+          <article class="card"><span class="label">Verificación funcional</span><strong class="metric">15/15</strong><p>Comprobaciones de HTTP, reglas de alerta, campos inválidos y reproducción de resultados.</p></article>
+          <article class="card"><span class="label">Reproducibilidad</span><strong class="metric">0</strong><p>Diferencias entre las etiquetas históricas guardadas y las predicciones de K-Means sobre esas mismas filas con su escalador.</p></article>
+        </div>
+        <p class="callout"><strong>Límite de la exactitud.</strong> Mide concordancia con etiquetas generadas en el mismo histórico. De los 92 errores, 49 fueron confusiones entre generación media y pico.</p>
+      </section>
+
+      <section class="slide" id="errores" aria-labelledby="titulo-errores"
+        data-note="La diagonal son los aciertos. En rojo, las dos celdas que más pesan: 21 lecturas de media clasificadas como pico y 28 al revés. Son regímenes vecinos que se solapan en el plano radiación–potencia. Nocturno casi no se confunde.">
+        <p class="eyebrow">Evaluación 3 · Validación del clasificador</p>
+        <h2 id="titulo-errores">¿Dónde se equivoca el Random Forest?</h2>
+        <div class="side slide-body">
+          <figure class="graph">
+            <img class="fit" src="graficos/presentacion/matriz_confusion.png" alt="Matriz de confusión con 20.952 aciertos y 92 errores. 21 lecturas de media se predicen como pico y 28 de pico como media.">
+          </figure>
+          <div class="stack">
+            <article class="card dark"><span class="label">Media ↔ pico</span><strong class="metric">49 <span class="unit">de 92</span></strong><p>21 de media clasificadas como pico y 28 en sentido inverso. Son regímenes vecinos.</p></article>
+            <article class="card"><span class="label">Baja radiación → media</span><strong class="metric">22</strong><p>El segundo foco de error está en la transición hacia generación media.</p></article>
+            <article class="card"><span class="label">Nocturno</span><strong class="metric">8.601 <span class="unit">de 8.603</span></strong><p>El régimen nocturno prácticamente no se confunde.</p></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" id="demo" aria-labelledby="titulo-demo"
+        data-note="Muestra primero generación pico y después el caso eléctrico. En el caso eléctrico el modelo asigna grupo 2 y la regla emite alerta crítica. La regla crítica tiene prioridad si las dos condiciones de alerta coinciden. Si Swagger falla, muestra la evidencia de la prueba anterior.">
+        <p class="eyebrow">Evaluación 4 · Demostración</p>
+        <h2 id="titulo-demo">Una lectura, una respuesta</h2>
+        <p class="lead">En Swagger, abre <code>POST /predict</code>, selecciona <strong>Try it out</strong>, pega el JSON y presiona <strong>Execute</strong>.</p>
+        <div class="case-select" id="case-buttons" role="group" aria-label="Casos de demostración">
+          <button class="button" type="button" data-case="peak" aria-pressed="true">Generación pico</button>
+          <button class="button" type="button" data-case="thermal" aria-pressed="false">Alerta térmica</button>
+          <button class="button" type="button" data-case="critical" aria-pressed="false">Alerta eléctrica</button>
+          <button class="button" type="button" data-case="invalid" aria-pressed="false">Entrada inválida</button>
+        </div>
+        <div class="grid two">
+          <div class="case-payload">
+            <div class="payload-head"><span class="label">JSON de entrada</span><button class="button" type="button" id="copy-button">Copiar JSON</button></div>
+            <pre id="case-json" tabindex="0">{
+  "Potencia": -2897,
+  "Radiacion": 946,
+  "Temperatura": 25,
+  "Temperatura panel": 37
+}</pre>
+          </div>
+          <article class="case-info" aria-live="polite">
+            <span class="label">Respuesta verificada en pruebas</span>
+            <strong class="metric" id="case-result">Grupo 3 · Generación pico</strong>
+            <p id="case-details">HTTP 200 · Generación estimada de 2.897 W · ΔT de 12 °C · Sin alerta.</p>
+            <p class="fine" id="case-explanation">La radiación es alta y la potencia registrada indica generación.</p>
+          </article>
+        </div>
+        <div class="demo-actions">
+          <a class="button primary" href="http://127.0.0.1:8000/docs" target="_blank" rel="noopener noreferrer">Abrir Swagger <span aria-hidden="true">↗</span></a>
+          <span class="fine" id="copy-status" role="status">Los resultados mostrados provienen de pruebas previas.</span>
+        </div>
+        <details>
+          <summary>Cómo iniciar la API o repetir las comprobaciones</summary>
+          <p>Desde la raíz del repositorio, en PowerShell, inicia la API y deja esa terminal abierta.</p>
+          <pre>.\.venv\Scripts\python.exe -m uvicorn Desafio_Lechuzas.main:app --host 127.0.0.1 --port 8000 --http h11 --ws none</pre>
+          <p>En una segunda terminal puedes ejecutar <code>.\.venv\Scripts\python.exe .\comprobar_ejecucion.py</code>. Para generar los modelos y el CSV etiquetado en una instalación nueva, sigue el README del repositorio.</p>
+        </details>
+      </section>
+
+      <section class="slide" id="cierre" aria-labelledby="titulo-cierre"
+        data-note="Cierra con una frase sobre la utilidad de asignar contexto a las lecturas y priorizar su revisión. Distingue el valor operativo observado en la demo de cualquier ahorro o mejora de eficiencia, que el proyecto no midió.">
+        <p class="eyebrow">Evaluación 4 · Conclusiones</p>
+        <h2 id="titulo-cierre">De una medición aislada a un estado interpretable</h2>
+        <div class="grid three slide-body">
+          <article class="card"><h3>Qué descubrimos</h3><p>Cuatro regímenes que describen cambios de radiación, potencia registrada y temperatura en el histórico.</p></article>
+          <article class="card"><h3>Qué entregamos</h3><p>Un flujo de entrenamiento e inferencia reproducible y una API local que devuelve régimen y alertas por reglas.</p></article>
+          <article class="card dark"><h3>Qué falta validar</h3><p>Probar en periodos nuevos y contrastar las alertas con eventos de operación confirmados antes de integrarlas al monitoreo de planta.</p></article>
+        </div>
+        <p class="callout"><strong>Uso esperado.</strong> Apoyar la revisión de lecturas que combinan radiación alta con generación nula o temperatura elevada.</p>
+      </section>
+
+      <section class="slide" id="rubrica" aria-labelledby="titulo-rubrica"
+        data-note="Esta lámina es de respaldo. Abre el archivo señalado si la profesora pide comprobar una decisión o un cálculo.">
+        <p class="eyebrow">Respaldo · Entregables</p>
+        <h2 id="titulo-rubrica">Rúbrica y evidencias</h2>
+        <div class="grid two slide-body">
+          <article class="card">
+            <h3>Evaluación 3</h3>
+            <p><strong>Mapa conceptual.</strong> <a href="#mapa">Comparación de los tres enfoques</a>.</p>
+            <p class="spaced"><strong>Algoritmo implementado y explicado.</strong> <a href="#datos">EDA y preparación</a>, <a href="#exploracion">exploración visual</a>, <a href="#seleccion">selección de k</a>, <a href="#regimenes">perfiles físicos</a> y <a href="#mapa-regimenes">regímenes en el plano</a>. Respaldo en el notebook y en <code>01_clusterizacion_y_eda.py</code>.</p>
+            <p class="spaced"><strong>Automatización.</strong> <a href="#arquitectura">Entrenamiento e inferencia</a>, <a href="#validacion">validación</a> y <a href="#errores">matriz de confusión</a>. Respaldo en <code>02_entrenar_clasificador.py</code>, <code>main.py</code> y <code>comprobar_ejecucion.py</code>.</p>
+          </article>
+          <article class="card">
+            <h3>Evaluación 4</h3>
+            <p><strong>Presentación ejecutiva/técnica.</strong> Metodología, resultados, <a href="#hallazgo">hallazgos operativos</a> y <a href="#demo">demostración en Swagger</a>.</p>
+            <p class="spaced"><strong>Interrogación.</strong> <a href="#preguntas">Preguntas sobre teoría, métricas, decisiones de código y alcance</a>.</p>
+            <p class="spaced fine">Fuente de las cifras: CSV de métricas, perfiles del CSV etiquetado y ejecución de pruebas del proyecto.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="slide" id="preguntas" aria-labelledby="titulo-preguntas"
+        data-note="Responde primero con el dato observado. Luego aclara su alcance. Si preguntan por las dos alertas, el if/elif entrega prioridad a la eléctrica.">
+        <p class="eyebrow">Respaldo · Interrogación técnica</p>
+        <h2 id="titulo-preguntas">Preguntas técnicas</h2>
+        <div class="grid two slide-body">
+          <div>
+            <details><summary>¿Por qué agrupar y luego clasificar?</summary><p>Solo se implementó un algoritmo de agrupamiento: K-Means. Los grupos descubiertos sirven de etiquetas para la etapa supervisada. K-Means también puede asignar una lectura a su centroide más cercano. Random Forest permite demostrar la etapa de clasificación solicitada.</p></details>
+            <details><summary>¿Por qué cuatro si dos separa mejor?</summary><p>Con dos grupos fueron mejores la silueta, Davies–Bouldin y Calinski–Harabasz. Con cuatro distinguimos además la transición y dos niveles de generación con perfiles diferenciados. La caída de inercia ayuda a contextualizar la elección.</p></details>
+            <details><summary>¿Qué mide realmente el 99,56 %?</summary><p>Mide concordancia con etiquetas de K-Means en el 20 % de prueba. Las etiquetas se generaron con todo el histórico antes de dividir para entrenar el bosque. Se encontraron 10.522 vectores de prueba con coincidencia exacta en entrenamiento. En las filas sin esa coincidencia la concordancia fue 99,13 %.</p></details>
+            <details><summary>¿Por qué hay dos escaladores?</summary><p>K-Means se ajustó con el histórico y el bosque con su conjunto de entrenamiento. Cada modelo reutiliza los parámetros de escala que le corresponden. Los árboles no requieren escalado por sí mismos, pero el bosque ya entrenado espera la transformación que usó en su ajuste.</p></details>
+          </div>
+          <div>
+            <details><summary>¿Qué activa las alertas?</summary><p>La eléctrica requiere radiación limpia &gt; 400 W/m² y potencia ≥ 0 W. La térmica requiere panel ≥ 48 °C o diferencia panel–ambiente ≥ 15 °C. Si coinciden las dos, la eléctrica tiene prioridad. Son umbrales del prototipo.</p></details>
+            <details><summary>¿Qué significa la confianza del modelo?</summary><p>Es la salida de <code>predict_proba</code> del bosque para la clase elegida. La estimación no fue calibrada. Las alertas se calculan aparte mediante reglas explícitas.</p></details>
+            <details><summary>¿Cómo se incorporan el clima y la fase lunar?</summary><p>La API acepta ambos campos como contexto opcional. Variarlos con las mismas cuatro entradas de sensores conserva la predicción y su confianza.</p></details>
+            <details><summary>¿Qué falta para operar en planta?</summary><p>Validar con datos fuera del histórico, contrastar alertas con operadores, verificar unidades y convención de potencia, e integrar la ingesta de sensores y el seguimiento del servicio.</p></details>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <aside class="notes" id="speaker-notes" hidden aria-label="Notas del presentador"><p><strong>Notas</strong><span id="note-text"></span></p></aside>
+  <footer class="controls">
+    <button class="button" type="button" id="previous-slide" aria-label="Diapositiva anterior">← <span>Anterior</span></button>
+    <span class="status" id="slide-counter" aria-live="polite">1 / 15</span>
+    <div class="progress" aria-hidden="true"><span id="progress-fill"></span></div>
+    <button class="button primary" type="button" id="next-slide" aria-label="Diapositiva siguiente"><span>Siguiente</span> →</button>
+  </footer>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const links = Array.from(document.querySelectorAll(".rail a"));
+    const previous = document.getElementById("previous-slide");
+    const next = document.getElementById("next-slide");
+    const notes = document.getElementById("speaker-notes");
+    const notesButton = document.getElementById("notes-button");
+    const fullscreenButton = document.getElementById("fullscreen-button");
+    const indexButton = document.getElementById("index-button");
+    const index = document.getElementById("slide-index");
+    const chart = document.getElementById("elbow-chart");
+    let active = 0;
+
+    function selectSlide() {
+      const current = slides.findIndex(slide => "#" + slide.id === location.hash);
+      active = Math.max(current, 0);
+      slides.forEach((slide, position) => { slide.hidden = position !== active; });
+      links.forEach((link, position) => {
+        if (position === active) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      });
+      document.getElementById("slide-counter").textContent = (active + 1) + " / " + slides.length;
+      document.getElementById("progress-fill").style.width = ((active + 1) / slides.length * 100) + "%";
+      document.getElementById("note-text").textContent = slides[active].dataset.note;
+      previous.disabled = active === 0;
+      next.disabled = active === slides.length - 1;
+      index.classList.remove("is-open");
+      indexButton.setAttribute("aria-expanded", "false");
+      window.scrollTo(0, 0);
+      if (slides[active].id === "seleccion") drawElbow();
+    }
+
+    function goToSlide(position) {
+      if (position >= 0 && position < slides.length) location.hash = slides[position].id;
+    }
+
+    function syncFullscreen() {
+      const projected = Boolean(document.fullscreenElement) || document.body.classList.contains("projection");
+      fullscreenButton.setAttribute("aria-pressed", String(projected));
+      fullscreenButton.textContent = projected ? "Salir de presentación" : "Pantalla completa";
+      drawElbow();
+    }
+
+    async function toggleFullscreen() {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else if (document.body.classList.contains("projection")) {
+        document.body.classList.remove("projection");
+      } else {
+        try {
+          await document.documentElement.requestFullscreen();
+        } catch {
+          document.body.classList.add("projection");
+        }
+      }
+      syncFullscreen();
+    }
+
+    function toggleNotes() {
+      notes.hidden = !notes.hidden;
+      notesButton.setAttribute("aria-expanded", String(!notes.hidden));
+    }
+
+    function drawElbow() {
+      const width = chart.clientWidth;
+      const height = chart.clientHeight;
+      if (width === 0 || height === 0) return;
+      const ratio = window.devicePixelRatio || 1;
+      chart.width = Math.round(width * ratio);
+      chart.height = Math.round(height * ratio);
+      const ctx = chart.getContext("2d");
+      const values = [102651.4, 72264.5, 53214.3, 44616.7, 37498.4];
+      const left = 50;
+      const right = width - 18;
+      const top = 22;
+      const bottom = height - 31;
+      const x = position => left + (right - left) * position / 4;
+      const y = value => bottom - (bottom - top) * value / 110000;
+      ctx.scale(ratio, ratio);
+      ctx.font = "12px Segoe UI, sans-serif";
+      ctx.textBaseline = "middle";
+      [0, 25000, 50000, 75000, 100000].forEach(tick => {
+        ctx.beginPath();
+        ctx.strokeStyle = "#d5ded5";
+        ctx.lineWidth = 1;
+        ctx.moveTo(left, y(tick));
+        ctx.lineTo(right, y(tick));
+        ctx.stroke();
+        ctx.fillStyle = "#4a625e";
+        ctx.textAlign = "right";
+        ctx.fillText(tick === 0 ? "0" : (tick / 1000) + " mil", left - 7, y(tick));
+      });
+      ctx.beginPath();
+      ctx.strokeStyle = "#075848";
+      ctx.lineWidth = 3;
+      values.forEach((value, position) => {
+        if (position === 0) ctx.moveTo(x(position), y(value));
+        else ctx.lineTo(x(position), y(value));
+      });
+      ctx.stroke();
+      values.forEach((value, position) => {
+        ctx.beginPath();
+        ctx.fillStyle = position === 2 ? "#d9f279" : "#075848";
+        ctx.arc(x(position), y(value), position === 2 ? 7 : 4, 0, 2 * Math.PI);
+        ctx.fill();
+        if (position === 2) ctx.stroke();
+        ctx.fillStyle = "#142c29";
+        ctx.textAlign = "center";
+        ctx.fillText(String(position + 2), x(position), bottom + 17);
+      });
+      ctx.fillStyle = "#075848";
+      ctx.font = "bold 12px Segoe UI, sans-serif";
+      ctx.fillText("53.214,3", x(2), y(values[2]) - 17);
+    }
+
+    const cases = {
+      peak: {
+        input: {"Potencia": -2897, "Radiacion": 946, "Temperatura": 25, "Temperatura panel": 37},
+        title: "Grupo 3 · Generación pico",
+        details: "HTTP 200 · Generación estimada de 2.897 W · ΔT de 12 °C · Sin alerta.",
+        explanation: "La radiación es alta y la potencia registrada indica generación."
+      },
+      thermal: {
+        input: {"Potencia": -2500, "Radiacion": 900, "Temperatura": 28, "Temperatura panel": 49},
+        title: "Grupo 3 · Alerta térmica",
+        details: "HTTP 200 · Panel a 49 °C · ΔT de 21 °C.",
+        explanation: "El modelo asigna generación pico. La regla térmica agrega la alerta."
+      },
+      critical: {
+        input: {"Potencia": 5, "Radiacion": 850, "Temperatura": 28, "Temperatura panel": 49},
+        title: "Grupo 2 · Alerta crítica",
+        details: "HTTP 200 · Radiación de 850 W/m² · Generación estimada de 0 W.",
+        explanation: "Aunque también se cumple la condición térmica, la regla eléctrica tiene prioridad."
+      },
+      invalid: {
+        input: {},
+        title: "Entrada rechazada",
+        details: "HTTP 422 · Faltan las cuatro variables de sensores.",
+        explanation: "La validación de FastAPI rechaza el JSON antes de ejecutar el modelo."
+      }
+    };
+
+    const caseButtons = Array.from(document.querySelectorAll("#case-buttons button"));
+    const payload = document.getElementById("case-json");
+    const copyStatus = document.getElementById("copy-status");
+    caseButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        const selected = cases[button.dataset.case];
+        caseButtons.forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+        payload.textContent = JSON.stringify(selected.input, null, 2);
+        document.getElementById("case-result").textContent = selected.title;
+        document.getElementById("case-details").textContent = selected.details;
+        document.getElementById("case-explanation").textContent = selected.explanation;
+        copyStatus.textContent = "Los resultados mostrados provienen de pruebas previas.";
+      });
+    });
+
+    document.getElementById("copy-button").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(payload.textContent);
+        copyStatus.textContent = "JSON copiado.";
+      } catch {
+        const range = document.createRange();
+        const selection = window.getSelection();
+        range.selectNodeContents(payload);
+        selection.removeAllRanges();
+        selection.addRange(range);
+        copyStatus.textContent = "JSON seleccionado. Presiona Ctrl+C para copiar.";
+      }
+    });
+
+    previous.addEventListener("click", () => goToSlide(active - 1));
+    next.addEventListener("click", () => goToSlide(active + 1));
+    fullscreenButton.addEventListener("click", toggleFullscreen);
+    notesButton.addEventListener("click", toggleNotes);
+    indexButton.addEventListener("click", () => {
+      indexButton.setAttribute("aria-expanded", String(index.classList.toggle("is-open")));
+    });
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    window.addEventListener("hashchange", selectSlide);
+    window.addEventListener("resize", drawElbow);
+    window.addEventListener("beforeprint", drawElbow);
+    window.addEventListener("keydown", event => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) return;
+      const action = {
+        ArrowLeft: () => goToSlide(active - 1),
+        ArrowRight: () => goToSlide(active + 1),
+        PageUp: () => goToSlide(active - 1),
+        PageDown: () => goToSlide(active + 1),
+        Home: () => goToSlide(0),
+        End: () => goToSlide(slides.length - 1),
+        n: toggleNotes,
+        f: toggleFullscreen
+      }[event.key];
+      if (!action) return;
+      event.preventDefault();
+      action();
+    });
+
+    selectSlide();
+  </script>
+</body>
+</html>
