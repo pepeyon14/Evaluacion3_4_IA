@@ -90,6 +90,7 @@
     .graph img.fit { max-height: 44vh; object-fit: contain; }
     .graph img.fit.short { max-height: 23vh; margin: 0 auto; }
     .graph img.fit.hist { max-height: 24vh; }
+    .graph img.fit.dendro { max-height: 39vh; }
     .side { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: .85rem; align-items: stretch; }
     .side .stack { display: grid; gap: .85rem; align-content: start; }
     .table-wrap { overflow-x: auto; padding: .65rem .9rem; }
@@ -214,7 +215,8 @@
         <a href="#cierre"><span>12</span> Conclusiones</a>
         <p class="rail-title spaced">Defensa</p>
         <a href="#demo"><span>13</span> Demo en vivo</a>
-        <a href="#rubrica"><span>14</span> Rúbrica y evidencias</a>
+        <a href="#dendrograma"><span>14</span> Dendrograma</a>
+        <a href="#rubrica"><span>15</span> Rúbrica y evidencias</a>
       </nav>
     </aside>
 
@@ -495,6 +497,22 @@
         </details>
       </section>
 
+      <section class="slide" id="dendrograma" aria-labelledby="titulo-dendrograma"
+        data-note="El jerárquico no es viable con 105.216 filas, así que se aplicó a una muestra aleatoria de 5.000 con el mismo escalador de K-Means y enlace Ward. La primera división, muy alta, separa lecturas con sol y sin sol: por eso k=2 tiene la mejor silueta. Cortando en 4 grupos coincide en 88,6 % con K-Means; las mezclas están entre nocturno y baja radiación, y entre generación media y pico.">
+        <p class="eyebrow">Respaldo · Comparación con el jerárquico</p>
+        <h2 id="titulo-dendrograma">Dendrograma sobre una muestra</h2>
+        <div class="slide-body">
+          <figure class="graph">
+            <img class="fit dendro" src="graficos/presentacion/dendrograma.png" alt="Dendrograma con enlace Ward sobre 5.000 lecturas. La unión más alta, cerca de 175, separa sin sol de con sol. Una línea roja corta el árbol en 4 grupos, cada uno coloreado con el régimen de K-Means que domina: baja radiación, nocturno, generación pico y generación media. Bajo cada hoja, una barra muestra la mezcla de regímenes de K-Means.">
+          </figure>
+          <div class="grid three spaced">
+            <article class="card dark"><span class="label">Coincidencia con K-Means</span><strong class="metric">88,6 <span class="unit">%</span></strong><p>Corte en 4 grupos · Rand ajustado 0,51. Muestra de 5.000 lecturas (la matriz completa ocuparía ~88 GB).</p></article>
+            <article class="card"><span class="label">Primera división</span><p>Separa <strong>con sol</strong> de <strong>sin sol</strong>: por eso k=2 tiene la mejor silueta.</p></article>
+            <article class="card"><span class="label">Dónde difieren</span><p>Cada grupo corresponde a un régimen distinto. Las mezclas están en las fronteras: <strong>nocturno ↔ baja radiación</strong> y <strong>media ↔ pico</strong>.</p></article>
+          </div>
+        </div>
+      </section>
+
       <section class="slide" id="rubrica" aria-labelledby="titulo-rubrica"
         data-note="Esta lámina es de respaldo. Abre el archivo señalado si la profesora pide comprobar una decisión o un cálculo.">
         <p class="eyebrow">Respaldo · Entregables</p>
@@ -502,7 +520,7 @@
         <div class="grid two slide-body">
           <article class="card">
             <h3>Evaluación 3</h3>
-            <p><strong>Mapa conceptual.</strong> <a href="#mapa">Comparación de los tres enfoques</a>.</p>
+            <p><strong>Mapa conceptual.</strong> <a href="#mapa">Comparación de los tres enfoques</a> y <a href="#dendrograma">dendrograma sobre una muestra</a>.</p>
             <p class="spaced"><strong>Algoritmo implementado y explicado.</strong> <a href="#datos">EDA y preparación</a>, <a href="#exploracion">exploración visual</a>, <a href="#seleccion">selección de k</a>, <a href="#regimenes">perfiles físicos</a> y <a href="#mapa-regimenes">regímenes en el plano</a>. Respaldo en el notebook y en <code>01_clusterizacion_y_eda.py</code>.</p>
             <p class="spaced"><strong>Automatización.</strong> <a href="#arquitectura">Entrenamiento e inferencia</a>, <a href="#validacion">validación</a> y <a href="#errores">matriz de confusión</a>. Respaldo en <code>02_entrenar_clasificador.py</code>, <code>main.py</code> y <code>comprobar_ejecucion.py</code>.</p>
           </article>
@@ -520,7 +538,7 @@
   <aside class="notes" id="speaker-notes" hidden aria-label="Notas del presentador"><p><strong>Notas</strong><span id="note-text"></span></p></aside>
   <footer class="controls">
     <button class="button" type="button" id="previous-slide" aria-label="Diapositiva anterior">← <span>Anterior</span></button>
-    <span class="status" id="slide-counter" aria-live="polite">1 / 14</span>
+    <span class="status" id="slide-counter" aria-live="polite">1 / 15</span>
     <div class="progress" aria-hidden="true"><span id="progress-fill"></span></div>
     <button class="button primary" type="button" id="next-slide" aria-label="Diapositiva siguiente"><span>Siguiente</span> →</button>
   </footer>
