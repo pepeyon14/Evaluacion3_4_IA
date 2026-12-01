@@ -24,8 +24,14 @@ Evaluacion3_4_IA/
 │   │   ├── kmeans_solar.pkl
 │   │   ├── scaler_kmeans.pkl                         # Escalador del agrupamiento
 │   │   └── scaler_solar.pkl                          # Escalador del Random Forest
-│   └── graficos/
-│       └── metricas_evaluacion_k.csv                  # Tabla de Inercia, Silhouette, Davies-Bouldin y Calinski-Harabasz
+│   └── graficos/                                      # Generados al ejecutar el notebook
+│       ├── metricas_evaluacion_k.csv                  # Tabla de Inercia, Silhouette, Davies-Bouldin y Calinski-Harabasz
+│       ├── eda_histogramas.png                        # Distribución de las 4 variables
+│       ├── eda_correlacion.png                        # Correlación y radiación vs. potencia
+│       ├── seleccion_k.png                            # Codo y métricas internas para k = 2..6
+│       ├── clusters_dispersion.png                    # Regímenes en radiación–potencia y delta térmico
+│       ├── clusters_boxplot.png                       # Perfil de cada régimen por variable
+│       └── matriz_confusion_rf.png                    # Errores del Random Forest en prueba
 ├── requirements.txt                                   # Librerías necesarias para ejecutar todo el proyecto
 └── README.md                                          # Documentación general del repositorio
 ```
