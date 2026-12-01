@@ -304,7 +304,7 @@
       <div class="nav-tabs">
         <a href="#entregable1">1. Mapa Conceptual Teórico</a>
         <a href="#entregable2">2. EDA, Método del Codo y Clusters</a>
-        <a href="#entregable3">3. Simulador de API en Producción</a>
+        <a href="#entregable3">3. Simulación local</a>
         <a href="#evaluacion4">4. Preguntas de Interrogación (Ev. 4)</a>
       </div>
     </div>
@@ -377,7 +377,7 @@
             </div>
             <div class="cm-node">
               <strong>Métricas de Validación</strong>
-              Se evalúa con matriz de confusión, <em>Accuracy</em> (<code>99.9%</code>), <em>Precision</em>, <em>Recall</em> y <em>F1-Score</em> sobre un 20% de prueba estratificado.
+              Se evalúa con matriz de confusión, <em>Accuracy</em> (<code>99.56%</code>), <em>Precision</em>, <em>Recall</em> y <em>F1-Score</em> sobre un 20% de prueba estratificado.
             </div>
           </div>
         </div>
@@ -423,7 +423,7 @@
             <td><strong>Accuracy / F1-Score / Recall</strong></td>
             <td>Supervisado (Externa)</td>
             <td>Exactitud del clasificador <code>RandomForest</code> al replicar la asignación de régimen sobre el 20% de test.</td>
-            <td>Cercano a <code>1.00</code> (nuestro clasificador logra <code>> 0.998</code> en los 4 regímenes).</td>
+            <td>Cercano a <code>1.00</code> (F1 macro de <code>0.99</code> en prueba).</td>
           </tr>
         </tbody>
       </table>
@@ -463,7 +463,7 @@
         <div style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:18px;">
           <h3 style="font-size:0.98rem; margin-bottom:6px;">Gráfico del Método del Codo (Inercia Real sobre 105,216 filas)</h3>
           <p style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">
-            Se observa una caída pronunciada de <code>k=1</code> (420,864) a <code>k=4</code> (53,219.5), donde la curva se estabiliza formando el codo óptimo en <strong>4 regímenes solares</strong>:
+            Se observa una caída pronunciada de <code>k=1</code> (420,864) a <code>k=4</code> (53,214.3), y las reducciones posteriores son menores. Elegimos cuatro grupos por el detalle operativo:
           </p>
           <svg viewBox="0 0 480 230" width="100%" height="220">
             <!-- Ejes -->
@@ -475,23 +475,23 @@
             <line x1="55" y1="150" x2="450" y2="150" stroke="#1e293b" stroke-dasharray="4"/>
             <!-- Etiquetas Y -->
             <text x="48" y="30" fill="#94a3b8" font-size="10" text-anchor="end">420k</text>
-            <text x="48" y="103" fill="#94a3b8" font-size="10" text-anchor="end">200k</text>
-            <text x="48" y="153" fill="#94a3b8" font-size="10" text-anchor="end">80k</text>
+            <text x="48" y="112" fill="#94a3b8" font-size="10" text-anchor="end">200k</text>
+            <text x="48" y="159" fill="#94a3b8" font-size="10" text-anchor="end">80k</text>
             <text x="48" y="190" fill="#94a3b8" font-size="10" text-anchor="end">0</text>
-            <!-- Curva WCSS: k=1(420.8k), k=2(102.6k), k=3(72.3k), k=4(53.2k), k=5(45.2k), k=6(38.0k) -->
+            <!-- Curva WCSS: k=1(420.8k), k=2(102.6k), k=3(72.3k), k=4(53.2k), k=5(44.6k), k=6(37.5k) -->
             <polyline fill="none" stroke="#38bdf8" stroke-width="3"
-              points="75,25 145,148 215,160 285,168 355,172 425,175"/>
+              points="75,25.00 145,149.76 215,161.67 285,169.14 355,172.51 425,175.30"/>
             <!-- Puntos -->
-            <circle cx="75" cy="25" r="5" fill="#38bdf8"/>
-            <circle cx="145" cy="148" r="5" fill="#38bdf8"/>
-            <circle cx="215" cy="160" r="5" fill="#38bdf8"/>
-            <circle cx="285" cy="168" r="8" fill="#f59e0b" stroke="#fff" stroke-width="2"/>
-            <circle cx="355" cy="172" r="5" fill="#38bdf8"/>
-            <circle cx="425" cy="175" r="5" fill="#38bdf8"/>
+            <circle cx="75" cy="25.00" r="5" fill="#38bdf8"/>
+            <circle cx="145" cy="149.76" r="5" fill="#38bdf8"/>
+            <circle cx="215" cy="161.67" r="5" fill="#38bdf8"/>
+            <circle cx="285" cy="169.14" r="8" fill="#f59e0b" stroke="#fff" stroke-width="2"/>
+            <circle cx="355" cy="172.51" r="5" fill="#38bdf8"/>
+            <circle cx="425" cy="175.30" r="5" fill="#38bdf8"/>
             <!-- Anotación Codo k=4 -->
             <line x1="285" y1="115" x2="285" y2="156" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="3"/>
             <rect x="215" y="82" width="140" height="30" rx="6" fill="#1e293b" stroke="#f59e0b"/>
-            <text x="285" y="101" fill="#fde68a" font-size="11" font-weight="bold" text-anchor="middle">Codo Óptimo: k = 4</text>
+            <text x="285" y="101" fill="#fde68a" font-size="11" font-weight="bold" text-anchor="middle">Selección: k = 4</text>
             <!-- Etiquetas X -->
             <text x="75" y="208" fill="#cbd5e1" font-size="11" text-anchor="middle">k=1</text>
             <text x="145" y="208" fill="#cbd5e1" font-size="11" text-anchor="middle">k=2</text>
@@ -508,12 +508,12 @@
       <div class="grid-4">
         <div class="cluster-card c0">
           <h4>🌙 Cluster 0: Operación Nocturna / Standby</h4>
-          <span class="cluster-pct">45,066 filas (42.8%)</span>
+          <span class="cluster-pct">43,012 filas (40.9%)</span>
           <div class="stat-list">
-            Radiación: 11.6 W/m²<br/>
-            Potencia:  -32.8 W<br/>
-            Temp Amb:   6.8 °C<br/>
-            Temp Panel: 6.0 °C
+            Radiación: 11.5 W/m²<br/>
+            Potencia: -32.5 W<br/>
+            Temp Amb: 6.6 °C<br/>
+            Temp Panel: 5.8 °C
           </div>
           <p style="font-size:0.8rem; color:var(--muted);">
             <strong>Física:</strong> Noche o madrugada fría. Los paneles están más fríos que el aire por pérdida radiativa nocturna y el inversor permanece en espera.
@@ -522,40 +522,40 @@
 
         <div class="cluster-card c1">
           <h4>🌤️ Cluster 1: Baja Radiación / Transición</h4>
-          <span class="cluster-pct">28,229 filas (26.8%)</span>
+          <span class="cluster-pct">29,999 filas (28.5%)</span>
           <div class="stat-list">
-            Radiación:  66.0 W/m²<br/>
-            Potencia: -179.7 W<br/>
-            Temp Amb:   15.3 °C<br/>
-            Temp Panel: 15.4 °C
+            Radiación: 60.0 W/m²<br/>
+            Potencia: -163.6 W<br/>
+            Temp Amb: 15.0 °C<br/>
+            Temp Panel: 15.0 °C
           </div>
           <p style="font-size:0.8rem; color:var(--muted);">
-            <strong>Física:</strong> Amanecer, atardecer o días muy nublados. El panel e iguala la temperatura ambiente e inicia generación suave (~180 W).
+            <strong>Física:</strong> Amanecer, atardecer o días muy nublados. El panel iguala la temperatura ambiente e inicia generación suave (~164 W).
           </p>
         </div>
 
         <div class="cluster-card c2">
           <h4>⚡ Cluster 2: Generación Media Óptima</h4>
-          <span class="cluster-pct">14,542 filas (13.8%)</span>
+          <span class="cluster-pct">14,492 filas (13.8%)</span>
           <div class="stat-list">
-            Radiación:   624.0 W/m²<br/>
-            Potencia: -1,821.4 W<br/>
-            Temp Amb:     21.1 °C<br/>
-            Temp Panel:   25.5 °C
+            Radiación: 612.4 W/m²<br/>
+            Potencia: -1,783.6 W<br/>
+            Temp Amb: 21.0 °C<br/>
+            Temp Panel: 25.3 °C
           </div>
           <p style="font-size:0.8rem; color:var(--muted);">
-            <strong>Física:</strong> Media mañana o tarde despejada. Excelente eficiencia térmica: el panel solo supera en +4.4 °C al ambiente e inyecta ~1.82 kW.
+            <strong>Física:</strong> Media mañana o tarde despejada. Excelente eficiencia térmica: el panel solo supera en +4.3 °C al ambiente e inyecta ~1.78 kW.
           </p>
         </div>
 
         <div class="cluster-card c3">
           <h4>☀️ Cluster 3: Generación Pico / Carga Térmica</h4>
-          <span class="cluster-pct">17,379 filas (16.5%)</span>
+          <span class="cluster-pct">17,713 filas (16.8%)</span>
           <div class="stat-list">
-            Radiación:   954.1 W/m²<br/>
-            Potencia: -2,690.9 W<br/>
-            Temp Amb:     32.2 °C<br/>
-            Temp Panel:   39.7 °C
+            Radiación: 952.6 W/m²<br/>
+            Potencia: -2,690.1 W<br/>
+            Temp Amb: 32.0 °C<br/>
+            Temp Panel: 39.5 °C
           </div>
           <p style="font-size:0.8rem; color:var(--muted);">
             <strong>Física:</strong> Mediodía solar de alta radiación. Máxima inyección (~2.69 kW), pero el panel se calienta a ~40 °C (+7.5 °C sobre el ambiente).
@@ -570,12 +570,12 @@
     <div class="section" id="entregable3">
       <div class="sec-head">
         <div class="sec-num">3</div>
-        <h2>Entregable 3: Simulador del Pipeline Automatizado en Producción (FastAPI + Clima/Fase Lunar)</h2>
+        <h2>Entregable 3: Simulación local de los regímenes solares</h2>
         <span class="sec-tag">02_entrenar_clasificador.py + main.py</span>
       </div>
 
       <p style="color:var(--muted); font-size:0.9rem; margin-bottom:14px;">
-        Prueba cómo responde el endpoint <code>POST /predict</code> de tu nuevo <code>Desafio_Lechuzas/main.py</code> ante lecturas de sensores y datos asociados de clima y fase lunar:
+        El navegador estima el grupo por distancia al centroide. Para obtener la predicción del Random Forest, inicia la API y abre <a href="http://127.0.0.1:8000/docs">Swagger</a> para probar <code>POST /predict</code>.
       </p>
 
       <div class="preset-row">
@@ -625,11 +625,11 @@
 
       <div class="grid-2">
         <div>
-          <div style="font-size:0.82rem; color:var(--muted); margin-bottom:6px;">📥 JSON enviado a <code>POST http://127.0.0.1:8000/predict</code>:</div>
+          <div style="font-size:0.82rem; color:var(--muted); margin-bottom:6px;">📥 Datos del ejemplo local</div>
           <pre id="reqJson"></pre>
         </div>
         <div>
-          <div style="font-size:0.82rem; color:var(--muted); margin-bottom:6px;">📤 Respuesta Automática de <code>main.py</code> (Server response):</div>
+          <div style="font-size:0.82rem; color:var(--muted); margin-bottom:6px;">📤 Resultado calculado en el navegador</div>
           <pre id="resJson"></pre>
         </div>
       </div>
@@ -670,10 +670,9 @@
         </div>
 
         <div class="qa-card">
-          <h4>❓ 4. ¿Cómo justificaste que el número óptimo de clusters es K = 4?</h4>
+          <h4>❓ 4. ¿Por qué seleccionaron cuatro grupos?</h4>
           <p>
-            <strong>Respuesta:</strong> Combinando el <strong>Método del Codo (Inercia/WCSS)</strong>, donde la caída de varianza se aplana a partir de <code>k=4</code> (bajando de 420,864 a 53,219), con métricas internas (<em>Silhouette Score</em>, <em>Davies-Bouldin</em> y <em>Calinski-Harabasz</em>) y validación física del negocio solar: los 4 grupos corresponden exactamente a <em>Noche</em>, <em>Transición/Baja radiación</em>, <em>Generación Media</em> y <em>Generación Pico</em>.
-          </p>
+            <strong>Respuesta:</strong> La mejor silueta corresponde a dos grupos (0,6910). Con cuatro grupos (0,4345) se distinguen perfiles de irradiancia baja, de transición, media y alta.</p>
         </div>
       </div>
     </div>
@@ -690,14 +689,9 @@
     ];
 
     // Centroides reales estandarizados de los 4 clusters ordenados (0=Noche, 1=Baja, 2=Media, 3=Pico)
-    const MEANS = [-758.47, 266.54, 15.28, 16.79];
+    const MEANS = [-758.47128764, 266.54488861, 15.2790165, 16.78733273];
     const STDS  = [1116.18, 380.70, 9.94, 13.11];
-    const RAW_CENTERS = [
-      [-32.8, 11.6, 6.8, 6.0],
-      [-179.7, 66.0, 15.3, 15.4],
-      [-1821.4, 624.0, 21.1, 25.5],
-      [-2690.9, 954.1, 32.2, 39.7]
-    ];
+    const RAW_CENTERS = [[-32.46875145, 11.51299698, 6.64238549, 5.77821437], [-162.66668892, 59.68407703, 14.98808531, 15.02422988], [-1777.60170077, 610.51963496, 20.98928374, 25.27177821], [-2689.78125879, 952.28882389, 32.01704258, 39.48889139]];
     const NAMES = [
       "Operación Nocturna / Standby",
       "Baja Radiación / Transición (Amanecer-Atardecer o Nublado)",
@@ -779,7 +773,7 @@
       document.getElementById('resJson').textContent = JSON.stringify({
         "cluster": bestC,
         "regimen_operativo": NAMES[bestC],
-        "confianza_modelo": Number(conf.toFixed(4)),
+        "afinidad_simulada": Number(conf.toFixed(4)),
         "potencia_generada_estimada_W": potGen,
         "delta_termico_panel_C": deltaT,
         "alerta_operativa": alerta,

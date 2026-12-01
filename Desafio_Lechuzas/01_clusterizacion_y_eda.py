@@ -93,7 +93,8 @@ remap = {old_c: int(new_c) for new_c, old_c in enumerate(sorted_order)}
 # Reordenar también los centroides dentro del objeto KMeans para que kmeans.predict()
 # devuelva directamente los IDs ordenados (0, 1, 2, 3)
 kmeans_raw.cluster_centers_ = kmeans_raw.cluster_centers_[sorted_order]
-df_clean["cluster"] = np.vectorize(remap.get)(raw_clusters)
+kmeans_raw.labels_ = np.vectorize(remap.get)(raw_clusters)
+df_clean["cluster"] = kmeans_raw.labels_
 
 NOMBRES_REGIMENES = {
     0: "Operación Nocturna / Standby",
@@ -124,8 +125,8 @@ print("=" * 85)
 
 # 6. Guardar dataset etiquetado y modelos de clusterización
 df_clean.to_csv(CSV_OUTPUT, index=False)
-joblib.dump(kmeans_raw, os.path.join(MODELS_DIR, "kmeans_solar.pkl"))
-joblib.dump(scaler, os.path.join(MODELS_DIR, "scaler_solar.pkl"))
+joblib.dump(kmeans_raw, os.path.join(MODELS_DIR, "kmeans_solar.pkl"), compress=3)
+joblib.dump(scaler, os.path.join(MODELS_DIR, "scaler_kmeans.pkl"))
 pd.DataFrame(metrics_history).to_csv(
     os.path.join(GRAPHS_DIR, "metricas_evaluacion_k.csv"), index=False
 )

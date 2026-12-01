@@ -22,7 +22,8 @@ Evaluacion3_4_IA/
 │   ├── models/                                        # Artefactos serializados (.pkl) listos para producción
 │   │   ├── clasificador_solar_rf.pkl
 │   │   ├── kmeans_solar.pkl
-│   │   └── scaler_solar.pkl
+│   │   ├── scaler_kmeans.pkl                         # Escalador del agrupamiento
+│   │   └── scaler_solar.pkl                          # Escalador del Random Forest
 │   └── graficos/
 │       └── metricas_evaluacion_k.csv                  # Tabla de Inercia, Silhouette, Davies-Bouldin y Calinski-Harabasz
 ├── requirements.txt                                   # Librerías necesarias para ejecutar todo el proyecto
@@ -78,3 +79,18 @@ python "Desafio_Lechuzas/02_entrenar_clasificador.py"
 python -m uvicorn Desafio_Lechuzas.main:app --reload --port 8000
 ```
 Abre en tu navegador: **http://127.0.0.1:8000/docs**
+
+
+## Ejecución desde VS Code en Windows
+
+Abre la carpeta que contiene este README. Para preparar una copia nueva en PowerShell:
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\ejecutar_local.ps1 -Modo entrenar
+```
+
+Con el entorno y los modelos preparados, usa `.\ejecutar_local.ps1 -Modo api` para abrir la API en http://127.0.0.1:8000/docs. El HTML incluye una simulación local por centroides. El servicio ejecuta Random Forest.
+
+La comprobación automática (`.\ejecutar_local.ps1 -Modo comprobar`) utiliza el CSV etiquetado generado durante el entrenamiento y crea un servidor de prueba en el puerto 8001.
