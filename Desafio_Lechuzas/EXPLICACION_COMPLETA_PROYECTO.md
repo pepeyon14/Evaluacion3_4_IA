@@ -1,147 +1,160 @@
-# 📘 Guía y Explicación Completa del Proyecto — Evaluación 3 y Evaluación 4 (Planta Solar Lechuzas)
+# Explicación del proyecto — Evaluaciones 3 y 4 (Planta Solar Lechuzas)
 
-Este documento explica **de principio a fin** todo lo que hicimos, por qué se tomó cada decisión técnica, qué resultados reales arrojó el código sobre las **105,216 filas** de `10 - lechuzasdataset.csv`, y qué archivo corresponde a cada punto que pide el profesor en el PDF.
-
----
-
-## 1. ¿De qué trata el Desafío y cuál era el problema a resolver?
-
-Una empresa de energía solar tiene **105,216 registros** de sensores de sus paneles fotovoltaicos (`10 - lechuzasdataset.csv`) con 5 columnas:
-* `id`: Número correlativo de la fila (`0` a `105,215`).
-* `Potencia`: Potencia eléctrica del inversor en Watts (`-3,133 W` a `+11 W`).
-* `Radiacion`: Irradiancia solar medida por el sensor en W/m² (`-10 W/m²` a `1,321 W/m²`).
-* `Temperatura`: Temperatura ambiente en °C (`-6 °C` a `48 °C`).
-* `Temperatura panel`: Temperatura en la superficie del panel en °C (`-8 °C` a `61 °C`).
-
-### El Problema Técnico Principal
-A diferencia de un dataset clásico de clasificación (donde ya viene una columna `target_class` que dice a qué categoría pertenece cada fila), **este dataset NO trae etiquetas**. No sabemos de antemano cuántos regímenes operativos existen ni a cuál pertenece cada medición.
-
-### Nuestra Solución en 2 Fases (No Supervisado $\rightarrow$ Supervisado en Producción)
-1. **Fase 1 — Descubrir y Etiquetar (Aprendizaje No Supervisado con K-Means)**:
-   Usamos `01_clusterizacion_y_eda.py` para agrupar matemáticamente las 105,216 lecturas según su comportamiento físico. Descubrimos que la planta opera en **4 regímenes solares ($k = 4$)** y le asignamos a cada fila su etiqueta (`cluster` `0`, `1`, `2` o `3`).
-2. **Fase 2 — Automatizar en Producción (Aprendizaje Supervisado con Random Forest + FastAPI)**:
-   Usamos `02_entrenar_clasificador.py` para tomar esa nueva columna `cluster` como variable objetivo (`y`), entrenar un `RandomForestClassifier` (que logró **99.56% de exactitud**), guardarlo en archivos `.pkl` (`clasificador_solar_rf.pkl` y `scaler_solar.pkl`) y conectarlo al servidor web `main.py` (**FastAPI**) para clasificar nuevas lecturas en tiempo real.
+Este documento explica qué se hizo, por qué se tomó cada decisión y qué resultados entregó el código sobre las 105.216 filas de `10 - lechuzasdataset.csv`. Todas las cifras se pueden reproducir con los scripts y el notebook del repositorio.
 
 ---
 
-## 2. Qué archivo corresponde a cada Entregable del PDF
+## 1. Problema
 
-### 📦 Evaluación 3 (Ev. 3): Teoría, Implementación y Producción (Lo que se entrega primero)
+El dataset tiene 105.216 lecturas de sensores con cinco columnas:
 
-| Entregable que pide el PDF | Archivos de tu carpeta `Desafio_Lechuzas/` que lo cumplen | Qué contiene |
+| Columna | Rango observado | Lectura |
 | :--- | :--- | :--- |
-| **1. Mapa Conceptual Teórico**<br>*(K-Means vs. Dendrograma vs. Clasificación)* | • `03_mapa_conceptual_y_presentacion.html` (Sección 1)<br>• `EXPLICACION_COMPLETA_PROYECTO.md` (Sección 3) | Comparación matemática, ventajas, desventajas, complejidad en memoria RAM y tabla de métricas internas vs. supervisadas. |
-| **2. Algoritmo Implementado y Explicado**<br>*(EDA, limpieza, elección de K y análisis físico)* | • `01_clusterizacion_y_eda.py`<br>• `Notebook_Ev3_Segmentacion_Fotovoltaica.ipynb`<br>• `graficos/metricas_evaluacion_k.csv`<br>• `10 - lechuzas_etiquetado.csv` | Limpieza de `id`, truncado de radiación negativa a `0.0`, escalamiento `StandardScaler`, tabla de $k=2..6$ con las 4 métricas y perfil físico de los 4 clusters. |
-| **3. Automatización en Producción**<br>*(Pipeline `.pkl` + Servicio de inferencia)* | • `02_entrenar_clasificador.py`<br>• `main.py` (Servidor FastAPI)<br>• `models/clasificador_solar_rf.pkl`<br>• `models/scaler_solar.pkl` | Entrenamiento del clasificador supervisado (`99.56%` Accuracy), serialización `.pkl` y endpoint `POST /predict` con alertas térmicas/eléctricas, clima y fase lunar. |
+| `id` | 0 a 105.215 | Índice temporal: una lectura cada 15 minutos durante 3 años (sección 4.1) |
+| `Potencia` | −3.133 a 11 W | Negativo = energía generada; positivo pequeño = consumo en espera |
+| `Radiacion` | −10 a 1.321 W/m² | Los negativos son ruido nocturno del sensor |
+| `Temperatura` | −6 a 48 °C | Temperatura ambiente |
+| `Temperatura panel` | −8 a 61 °C | Temperatura de la superficie del panel |
 
-### 🎤 Evaluación 4 (Ev. 4): Comunicación y Defensa Técnica (Lo que se expone al profesor)
-* **Presentación Ejecutiva/Técnica**: Abres `03_mapa_conceptual_y_presentacion.html` en el navegador (tiene el mapa conceptual, el gráfico del Método del Codo, las tarjetas de los 4 clusters y un simulador interactivo) junto con `http://127.0.0.1:8000/docs` para mostrar la API respondiendo en vivo.
-* **Interrogación Oral**: En la **Sección 6** de este documento (y al final del HTML) están las preguntas exactas que hace el profesor con sus respuestas técnicas.
+No hay columna de estado: no se sabe cuántos regímenes operativos existen ni a cuál pertenece cada lectura. Por eso el trabajo tiene dos fases:
+
+1. **Descubrir y etiquetar** (no supervisado): K-Means agrupa las lecturas y cada fila recibe un número de régimen (`01_clusterizacion_y_eda.py`).
+2. **Automatizar** (supervisado): un Random Forest aprende esas etiquetas y clasifica lecturas nuevas desde una API (`02_entrenar_clasificador.py`, `main.py`).
 
 ---
 
-## 3. Entregable 1 Detallado: Mapa Conceptual Teórico
+## 2. Qué archivo responde a cada entregable
 
-```mermaid
-flowchart TD
-    A["Monitoreo Solar Fotovoltaico\n105,216 registros sin etiquetar"] --> B["1. Clusterización (Aprendizaje No Supervisado)\nDescubre grupos naturales por similitud matemática"]
-    A --> C["2. Clasificación (Aprendizaje Supervisado)\nAprende fronteras de decisión a partir de etiquetas para predecir en vivo"]
+| Entregable de la pauta | Archivos |
+| :--- | :--- |
+| **Ev. 3 · Mapa conceptual** | `03_mapa_conceptual_y_presentacion.html` (sección 1), lámina 2 de `04_presentacion_defensa.html`, sección 1 del notebook |
+| **Ev. 3 · Algoritmo implementado y explicado** | `Notebook_Ev3_Segmentacion_Fotovoltaica.ipynb`, `01_clusterizacion_y_eda.py`, `graficos/metricas_evaluacion_k.csv` |
+| **Ev. 3 · Automatización en producción** | `02_entrenar_clasificador.py`, `main.py`, `clasificar_lote.py`, `models/*.pkl`, `comprobar_ejecucion.py` |
+| **Ev. 4 · Presentación** | `04_presentacion_defensa.html` (gráficos generados por `05_graficos_presentacion.py`) |
+| **Ev. 4 · Interrogación** | Este documento y las notas del presentador de `04_presentacion_defensa.html` (botón *Notas*) |
 
-    B --> D["Enfoque Particional: K-Means (ELEGIDO)\n• Basado en centroides y distancia euclidiana\n• Minimiza varianza intra-cluster (Inercia / WCSS)\n• Complejidad lineal O(N·K·I·d) -> Corre en < 1 seg\n• Requiere escalar variables y elegir K (Método del Codo)"]
-    B --> E["Enfoque Jerárquico: Dendrograma (Agglomerative)\n• Basado en conectividad y matriz de distancias NxN\n• Enlaces: Ward, Complete, Average, Single\n• Complejidad cuadrática O(N²) en RAM\n• 105,216 x 105,216 exige ~88 GB de RAM (inviable sin muestrear)"]
+El CSV etiquetado (`10 - lechuzas_etiquetado.csv`) no se versiona: lo genera `01_clusterizacion_y_eda.py`.
 
-    D ==>|"Asigna etiqueta Cluster {0, 1, 2, 3}\na cada una de las 105,216 filas"| F["Entrenamiento Supervisado: Random Forest\n• Usa la columna 'cluster' como variable objetivo (y)\n• Accuracy en Test (21,044 filas): 99.56%\n• Serializado en clasificador_solar_rf.pkl + scaler_solar.pkl\n• Desplegado en FastAPI (POST /predict)"]
-```
+---
 
-### Comparación Técnica: K-Means vs. Clustering Jerárquico vs. Clasificación
+## 3. Mapa conceptual: K-Means, jerárquico y clasificación
 
-| Criterio | K-Means (Particional) | Clustering Jerárquico (Dendrograma) | Clasificación Supervisada (Random Forest) |
+| Criterio | K-Means (particional) | Jerárquico aglomerativo (dendrograma) | Random Forest (clasificación) |
 | :--- | :--- | :--- | :--- |
-| **¿Necesita etiquetas para entrenar?** | **No** (No Supervisado). | **No** (No Supervisado). | **Sí** (Supervisado: usa los clusters de K-Means como etiquetas `y`). |
-| **Fórmula / Principio matemático** | Minimiza la suma de distancias al cuadrado a cada centroide: $WCSS = \sum_{k=1}^K \sum_{x_i \in C_k} \|x_i - \mu_k\|^2$ | Calcula todas las distancias entre pares $d(x_i, x_j)$ y une grupos según criterio de enlace (*Ward* minimiza varianza al fusionar). | Construye 100 árboles de decisión reduciendo la impureza de Gini en cada división y vota por mayoría. |
-| **Memoria y Tiempo en 105,216 filas** | **Muy eficiente**: memoria $O(N)$, tiempo $< 1\text{ s}$. | **Colapsa en memoria**: matriz $105,216^2 \times 8\text{ bytes} \approx 88.5\text{ GB}$ de RAM. | **Muy rápido en producción**: $< 5\text{ ms}$ por predicción en FastAPI. |
-| **Ventajas principales** | Escalable a millones de datos; sus centroides entregan el perfil físico promedio de cada régimen solar. | No obliga a elegir $K$ antes de correr; el dendrograma permite visualizar subgrupos jerárquicos. | Entrega probabilidad de confianza (`predict_proba`), maneja ruido y permite clasificar nuevos registros al instante. |
-| **Desventajas principales** | Sensible a escalas distintas (exige `StandardScaler`) y asume clusters convexos/esféricos. | No puede aplicarse sobre los 105k registros completos y no tiene método `.predict()` nativo para nuevos puntos. | Depende de la calidad de las etiquetas generadas previamente en la etapa de clusterización. |
+| Etiquetas | No las necesita | No las necesita | Las necesita: usa los clusters de K-Means como `y` |
+| Principio | Minimiza la inercia $WCSS = \sum_k \sum_{x_i \in C_k} \lVert x_i - \mu_k \rVert^2$ | Une los grupos más cercanos según un criterio de enlace (Ward minimiza el aumento de varianza) | Muchos árboles de decisión que dividen por impureza de Gini y votan |
+| Costo con 105.216 filas | ~0,4 s por ajuste | Matriz de distancias de 105.216² × 8 bytes ≈ 88 GB: inviable sin muestrear | ≈20 ms por consulta HTTP |
+| Ventajas | Escala bien; los centroides se leen en unidades físicas | No exige fijar k antes; muestra la jerarquía completa | Aprende fronteras no lineales; entrega la proporción de votos por clase |
+| Desventajas | Hay que fijar k y escalar; supone grupos compactos | No escala y no tiene `predict()` para datos nuevos | Su calidad depende de las etiquetas que recibe |
+| Métricas | Inercia (codo), Silhouette, Davies-Bouldin, Calinski-Harabasz | Corte del dendrograma, distancia cofenética, Silhouette | Exactitud, precisión, recall, F1, matriz de confusión |
+
+**Un solo algoritmo implementado.** La pauta pide implementar un único algoritmo: es K-Means. `06_dendrograma_muestra.py` no forma parte de la solución; solo dibuja un dendrograma sobre 5.000 lecturas para mostrar en la práctica lo que dice el mapa conceptual. Su primera división separa lecturas con sol y sin sol, y al cortarlo en 4 grupos coincide en 88,6 % con K-Means.
 
 ---
 
-## 4. Entregable 2 Detallado: Preprocesamiento, Selección de $K$ y Análisis Físico (`01_clusterizacion_y_eda.py`)
+## 4. Preprocesamiento y selección de k
 
-### 4.1 Tres Decisiones Críticas de Preprocesamiento
-1. **Eliminación de la columna `id`**:
-   `id` solo enumera las filas de `0` a `105,215`. Si no se elimina con `df.drop(columns=["id"])`, K-Means calcularía distancias usando el número de fila y agruparía por fecha/orden del archivo en lugar de agrupar por comportamiento eléctrico y térmico.
-2. **Corrección de valores negativos en `Radiacion` (`45,142` registros)**:
-   En el dataset existen 45,142 filas nocturnas donde la radiación vale entre `-1.0` y `-10.0 W/m²`. Esto ocurre porque durante la noche la cúpula de vidrio del sensor piranómetro se enfría hacia el cielo despejado y genera un pequeño voltaje negativo (*offset térmico nocturno*). Como físicamente **no existe radiación solar negativa**, se aplicó `df["Radiacion"] = df["Radiacion"].clip(lower=0.0)`.
-3. **¿Por qué `Potencia` sí se deja negativa?**:
-   En `Potencia`, los valores llegan a `-3,133 W` al mediodía y valen `+8 W` de noche. Eso **no es un error**: es la convención eléctrica del medidor bidireccional del inversor, donde el **signo negativo indica energía generada/inyectada a la red** y el **signo positivo indica consumo en espera (standby) nocturno**.
-4. **Escalamiento con `StandardScaler`**:
-   Como K-Means mide distancias euclidianas, una variable que varía en miles (`Potencia`: `-3133` a `11`) aplastaría a una variable que varía en decenas (`Temperatura`: `-6` a `48`). Con `StandardScaler`, las 4 variables (`Potencia`, `Radiacion`, `Temperatura`, `Temperatura panel`) pasan a tener media `0` y desviación estándar `1`.
+### 4.1 Hallazgos del análisis exploratorio
 
-### 4.2 Resultados Reales de la Evaluación de Hiperparámetros ($k = 2..6$)
-Al ejecutar `01_clusterizacion_y_eda.py` sobre las 105,216 filas escaladas, se obtuvieron estas métricas (guardadas en `graficos/metricas_evaluacion_k.csv`):
+- **Sin valores nulos.**
+- **Radiación negativa:** 45.142 lecturas entre −1 y −10 W/m². Es el desfase térmico nocturno del piranómetro; la irradiancia no puede ser negativa.
+- **Correlaciones:** radiación–potencia −0,96 (más sol, potencia más negativa: el signo negativo es generación) y temperatura ambiente–panel 0,97 (información parcialmente redundante).
+- **Filas repetidas:** sin `id`, 49.971 filas (47,5 %) repiten exactamente otra lectura, porque la planta pasa horas en el mismo estado. No se eliminan: cada fila es un instante distinto. Sí se consideran al validar el clasificador.
+- **El `id` es el tiempo:** 105.216 = 96 × 1.096, es decir, una lectura cada 15 minutos durante 3 años. La radiación se repite cada 96 filas (autocorrelación 0,87 a 24 h y −0,48 a 12 h) y la temperatura media diaria se repite cada 365 días (0,81).
 
-| Número de Clusters ($k$) | Inercia (WCSS - Método del Codo) | Silhouette Score (Muestra 10k) | Índice Davies-Bouldin (Menor es mejor) | Índice Calinski-Harabasz (Mayor es mejor) | Interpretación |
+### 4.2 Decisiones
+
+1. **`id` fuera de las variables.** Es tiempo, no una medición física: si entrara en la distancia, K-Means agruparía por fecha. Se usa después para validar los regímenes.
+2. **Radiación negativa a 0 W/m²** con `clip(lower=0)`. Las filas se conservan.
+3. **Potencia con su signo.** El negativo es generación y el positivo (hasta 11 W) es consumo en espera.
+4. **`StandardScaler`.** K-Means usa distancia euclidiana; sin escalar, la potencia (miles de W) dominaría a las temperaturas (decenas de °C).
+
+### 4.3 Métricas para k = 2..6 (`graficos/metricas_evaluacion_k.csv`)
+
+| k | Inercia | Silhouette | Davies-Bouldin ↓ | Calinski-Harabasz ↑ | Qué agrupa |
 | :---: | :---: | :---: | :---: | :---: | :--- |
-| **$k = 2$** | `102,651.4` | `0.6910` | `0.4902` | `326,156.8` | Demasiado simple: solo divide **Noche vs. Día**. |
-| **$k = 3$** | `72,264.5` | `0.5794` | `0.8139` | `253,772.4` | Separa Noche, Día Medio y Día Alto, pero mezcla amanecer/nublado con noche. |
-| **$k = 4$ (Óptimo)** | **`53,214.3`** | **`0.4345`** | **`0.8740`** | **`242,304.7`** | **Codo óptimo**: la inercia cae un 87% respecto a $k=1$ (`420,864`) y distingue los **4 regímenes físicos reales**. |
-| **$k = 5$** | `44,616.7` | `0.4117` | `0.9225` | `221,811.7` | Empeora Silhouette y Davies-Bouldin al subdividir artificialmente la noche en noche fría y noche templada. |
-| **$k = 6$** | `37,498.4` | `0.4247` | `0.9171` | `215,126.4` | Sobre-segmentación sin ganancia física relevante. |
+| 2 | 102.651,4 | 0,6910 | 0,4902 | 326.156,8 | Con sol y sin sol |
+| 3 | 72.264,5 | 0,5794 | 0,8139 | 253.772,4 | Generación media, pico y un solo bloque de 68.887 lecturas con todas las noches y transiciones |
+| **4** | **53.214,3** | **0,4345** | **0,8740** | **242.304,7** | Divide ese bloque en noche fría y noche templada y transición |
+| 5 | 44.616,7 | 0,4117 | 0,9225 | 221.811,7 | Divide el pico en dos: ≈885 W/m² con 25 °C y ≈954 W/m² con 35 °C |
+| 6 | 37.498,4 | 0,4247 | 0,9171 | 215.126,4 | Subdivisiones adicionales |
 
-### 4.3 Perfil Físico y de Negocio de los 4 Clusters Descubiertos ($k = 4$)
+**Decisión.** Las tres métricas internas prefieren k = 2, y eso se declara. Se eligió k = 4 por resolución operativa: separa dos estados nocturnos que responden a la estación y dos niveles de generación. De k = 3 a k = 4 la inercia baja 26,4 %; de k = 4 a k = 5, 16,2 %, y k = 5 no agrega un estado operativo nuevo. La silueta se estimó con una muestra aleatoria de 10.000 filas (calcularla completa es O(N²)).
 
-| Cluster | Régimen Operativo | Cantidad de Filas (%) | Potencia Media | Radiación Media | Temp. Ambiente | Temp. Panel | $\Delta T$ ($T_{\text{panel}} - T_{\text{amb}}$) | Explicación Física y Operativa |
-| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **Cluster 0** | **Operación Nocturna / Standby** | `43,012` (`40.9%`) | `-32.5 W` | `11.5 W/m²` | `6.6 °C` | `5.8 °C` | `-0.8 °C` | Noche y madrugada fría. Sin radiación solar; el panel está incluso más frío que el aire y el inversor está en espera. |
-| **Cluster 1** | **Baja Radiación / Transición** | `29,999` (`28.5%`) | `-163.6 W` | `60.0 W/m²` | `15.0 °C` | `15.0 °C` | `0.0 °C` | Amanecer, atardecer o días muy nublados. El panel entra en equilibrio térmico con el aire e inicia generación baja (~164 W). |
-| **Cluster 2** | **Generación Media / Templada** | `14,492` (`13.8%`) | `-1,783.6 W` | `612.4 W/m²` | `21.0 °C` | `25.3 °C` | `+4.3 °C` | Media mañana o media tarde despejada. Régimen de **alta eficiencia térmica**: inyecta ~1.78 kW con calentamiento moderado. |
-| **Cluster 3** | **Generación Pico / Alta Temp. Panel** | `17,713` (`16.8%`) | `-2,690.1 W` | `952.6 W/m²` | `32.0 °C` | `39.5 °C` | `+7.5 °C` | Mediodía solar de máxima radiación. Inyecta ~2.69 kW, pero el panel alcanza casi `40 °C` (donde debe monitorearse el estrés térmico). |
+### 4.4 Los cuatro regímenes
 
----
+| Cluster | Régimen | Lecturas | Radiación media | Potencia media | Ambiente | Panel | Sin radiación |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| 0 | Noche fría / Standby | 43.012 (40,9 %) | 11,5 W/m² | −32,5 W | 6,6 °C | 5,8 °C | 82 % |
+| 1 | Noche templada y transición | 29.999 (28,5 %) | 60,0 W/m² | −163,6 W | 15,0 °C | 15,0 °C | 56 % |
+| 2 | Generación media | 14.492 (13,8 %) | 612,4 W/m² | −1.783,6 W | 21,0 °C | 25,3 °C | 0 % |
+| 3 | Generación pico / Alta temp. panel | 17.713 (16,8 %) | 952,6 W/m² | −2.690,1 W | 32,0 °C | 39,5 °C | 0 % |
 
-## 5. Entregable 3 Detallado: Automatización en Producción (`02_entrenar_clasificador.py` + `main.py`)
+- **Noche fría:** sin sol en la gran mayoría de lecturas y con aire frío; el panel queda incluso más frío que el aire.
+- **Noche templada y transición:** más de la mitad de sus lecturas no tiene radiación, pero el aire está a 15 °C; el resto son amaneceres, atardeceres o nubosidad. **Lo que separa los clusters 0 y 1 es la temperatura, no el sol.**
+- **Generación media:** el panel solo 4,3 °C sobre el ambiente.
+- **Generación pico:** máxima generación, con el panel 7,5 °C sobre el ambiente.
 
-### 5.1 Entrenamiento del Clasificador Supervisado (`02_entrenar_clasificador.py`)
-Una vez generado `10 - lechuzas_etiquetado.csv` con la columna `cluster`:
-1. Se separaron las 4 variables predictoras `X` (`Potencia`, `Radiacion`, `Temperatura`, `Temperatura panel`) y la etiqueta `y` (`cluster`).
-2. Se dividió el dataset en **80% entrenamiento (`84,172` filas)** y **20% prueba (`21,044` filas)** usando `stratify=y`.
-3. Se escaló con `StandardScaler` y se entrenó un `RandomForestClassifier(n_estimators=100, random_state=42)`.
-4. **Resultado en el conjunto de prueba (`21,044` filas nunca vistas)**:
-   * **Accuracy General**: **`99.56%` (`0.9956`)**
-   * **Precision / Recall / F1-Score**: `1.00` en Clusters 0 y 1, y `0.99` en Clusters 2 y 3.
-5. Se serializaron en `Desafio_Lechuzas/models/`:
-   * `clasificador_solar_rf.pkl` (modelo Random Forest entrenado).
-   * `scaler_solar.pkl` (escalador ajustado).
+### 4.5 Validación con el tiempo
 
-### 5.2 Servicio Web de Inferencia y Alertas (`Desafio_Lechuzas/main.py`)
-El archivo `main.py` levanta una API REST con **FastAPI** y validación **Pydantic** (`SensorFotovoltaicoInput`):
-* **Qué recibe en `POST /predict`**:
-  * Las 4 lecturas del sensor: `Potencia`, `Radiacion`, `Temperatura`, `Temperatura panel`.
-  * **Variables asociadas contextuales** (como pide el enunciado del desafío): `condicion_climatica` (ej. *"Despejado"*, *"Nublado"*, *"Polvo en suspensión"*) y `fase_lunar` (ej. *"Luna Llena"*, *"No aplica (Diurno)"*).
-* **Qué automatiza por dentro en cada petición**:
-  1. Limpia automáticamente cualquier lectura negativa de radiación (`max(0.0, data.radiacion)`).
-  2. Escala las 4 variables con `scaler_solar.pkl`.
-  3. Predice el `cluster` (`0, 1, 2, 3`) y calcula su probabilidad de confianza (`predict_proba`).
-  4. Calcula la potencia real generada en Watts (`abs(Potencia)` si es negativa) y el diferencial térmico del panel ($\Delta T = T_{\text{panel}} - T_{\text{ambiente}}$).
-  5. Evalúa **reglas automáticas de negocio y mantenimiento**:
-     * Si `Radiacion > 400 W/m²` pero `Potencia >= 0`: dispara **`ALERTA CRÍTICA: Alta radiación sin generación eléctrica (posible falla en inversor/fusible)`**.
-     * Si `Temperatura panel >= 48 °C` o $\Delta T \ge 15\text{ °C}$: dispara **`ALERTA TÉRMICA: Sobrecalentamiento en superficie del panel (pérdida de eficiencia)`**.
+K-Means no usó el `id`. Reconstruyendo la hora como `(id % 96) / 4` y el mes desde `(id // 96) % 365` (suponiendo inicio el 1 de enero a las 00:00):
+
+- La radiación media es máxima a las **13:30**, coherente con el mediodía solar en Chile con horario de verano.
+- De madrugada solo aparecen los dos regímenes nocturnos; la generación pico se concentra entre las 10:00 y las 18:00.
+- Entre las lecturas sin sol, la noche fría es el **98 % en julio** y el **21 % en enero**: los clusters 0 y 1 separan invierno y verano del hemisferio sur.
+
+Que los regímenes calcen con información que el algoritmo nunca vio indica que son estados físicos y no un artefacto de K-Means. El gráfico está en `graficos/presentacion/validacion_temporal.png` y en la sección 5.2 del notebook.
 
 ---
 
-## 6. Guía de Interrogación Oral (Evaluación 4): Preguntas y Respuestas para el Profesor
+## 5. Automatización en producción
 
-1. **¿Por qué eligieron K-Means y no Clustering Jerárquico (Dendrograma) para implementar en el dataset?**
-   * **Respuesta**: Por complejidad computacional y memoria RAM. El dataset tiene `105,216` filas. Un Clustering Jerárquico necesita construir una matriz de distancias de `105,216 × 105,216` (~11 mil millones de distancias), lo que exige más de **88 GB de memoria RAM** ($O(N^2)$). En cambio, K-Means tiene complejidad lineal $O(N \cdot K)$, procesa las 105,216 filas en menos de 1 segundo y entrega centroides directamente interpretables en unidades físicas.
+### 5.1 Entrenamiento del clasificador (`02_entrenar_clasificador.py`)
 
-2. **¿Por qué si `Silhouette Score` es más alto en $k=2$ (`0.6910`), ustedes eligieron $k=4$ (`0.4345`)?**
-   * **Respuesta**: Porque $k=2$ solo separa el fenómeno trivial **Día vs. Noche**, perdiendo toda la información operativa diurna que necesita la empresa solar. Al observar el **Método del Codo (Inercia/WCSS)** junto con el conocimiento del dominio fotovoltaico, el codo real se produce en **$k=4$** (`WCSS = 53,214.3`), logrando separar la operación diurna en sus tres estados físicos reales (*Baja Radiación/Transición*, *Generación Media Templada* y *Generación Pico con Alta Carga Térmica*), además del estado *Nocturno*.
+1. Variables `X`: potencia, radiación, temperatura y temperatura del panel. Objetivo `y`: el cluster de K-Means.
+2. División 80/20 estratificada con semilla 42: 84.172 filas de entrenamiento y 21.044 de prueba.
+3. `StandardScaler` ajustado solo con entrenamiento y `RandomForestClassifier(n_estimators=100, random_state=42)`.
+4. Resultado en prueba: **99,56 %** de exactitud (20.952 aciertos, 92 errores) y F1 macro 0,9936. De los errores, 49 son confusiones entre generación media y pico, regímenes vecinos.
+5. Como casi la mitad de las filas se repite, 10.522 filas de prueba son idénticas a alguna de entrenamiento. **Sin ellas, la exactitud es 99,13 %.**
+6. Se guardan `clasificador_solar_rf.pkl` y `scaler_solar.pkl`. K-Means guarda su propio escalador (`scaler_kmeans.pkl`).
 
-3. **¿Por qué corrigieron los valores negativos en `Radiacion`, pero dejaron negativos los valores de `Potencia`?**
-   * **Respuesta**: Porque físicamente la irradiancia solar no puede ser negativa: los valores de `-1` a `-10 W/m²` en `Radiacion` son ruido térmico nocturno del sensor piranómetro, por lo que deben truncarse a `0.0 W/m²`. En cambio, en `Potencia`, el signo negativo (`-3,133 W`) no es ruido sino la convención del medidor bidireccional del inversor para indicar **flujo de energía inyectada hacia la red**, mientras que `+8 W` de noche es energía consumida por el inversor en modo espera.
+**Alcance de la exactitud.** Mide la concordancia con las etiquetas de K-Means sobre el mismo histórico, no con estados confirmados por operadores. Una validación independiente requiere separar por periodo antes de entrenar y contrastar con eventos reales.
 
-4. **¿Por qué entrenaron un `RandomForestClassifier` después de hacer K-Means en lugar de poner solo K-Means en producción?**
-   * **Respuesta**: Porque transformar los clusters no supervisados en etiquetas para un clasificador supervisado (`RandomForest`) nos permite: 1) obtener una **estimación de probabilidad del clasificador (`predict_proba`)** para medir la confianza de cada diagnóstico en tiempo real, 2) validar el pipeline con métricas supervisadas estándar (*Accuracy* del `99.56%` y *F1-Score* de `0.99` sobre 21,044 datos de prueba), y 3) tener fronteras de decisión más robustas ante lecturas atípicas de un sensor individual.
+**Por qué un clasificador y no solo `kmeans.predict`.** La pauta pide automatizar un algoritmo de clasificación. Además, el Random Forest entrega la proporción de árboles que vota por cada régimen, que sirve para detectar lecturas ambiguas (por ejemplo, la lectura de falla eléctrica obtiene 0,51).
 
+### 5.2 Servicio de inferencia (`main.py`)
 
-El agrupamiento guarda su transformación en `scaler_kmeans.pkl`. La API utiliza `scaler_solar.pkl`, ajustado con el conjunto de entrenamiento de Random Forest. El simulador HTML estima grupos en el navegador y Swagger permite consultar el clasificador por HTTP.
+Toda la lógica vive en la función `diagnosticar`, que usan tres entradas:
+
+| Entrada | Uso |
+| :--- | :--- |
+| `POST /predict` | Una lectura en JSON |
+| `POST /predict/lote` | Hasta 10.000 lecturas en una lista JSON; devuelve además el conteo por régimen y de alertas |
+| `clasificar_lote.py` | Un archivo CSV, sin levantar la API |
+
+En cada lectura, `diagnosticar`:
+
+1. Lleva la radiación negativa a 0, igual que en el entrenamiento.
+2. Escala con `scaler_solar.pkl` y predice el régimen y su confianza.
+3. Calcula la potencia generada (magnitud de la potencia negativa) y el delta térmico (panel − ambiente).
+4. Aplica dos reglas de alerta:
+   - **Eléctrica:** radiación > 400 W/m² y potencia ≥ 0 W. Detecta sol sin generación: hay 1.048 casos en el histórico y ningún régimen los aísla (K-Means los reparte entre los clusters 1, 2 y 3), por eso se usa una regla explícita.
+   - **Térmica:** panel ≥ 48 °C (el 2,65 % más caliente del histórico) o delta ≥ 15 °C (percentil 99).
+
+La validación de entrada rechaza campos faltantes, datos no numéricos y valores físicamente imposibles (por ejemplo, radiación de 50.000 W/m²). La condición climática y la fase lunar se aceptan como contexto y se devuelven en la respuesta, pero el modelo no las usa: el histórico no las contiene. Como el `id` permite reconstruir la fecha y la hora, esos datos podrían cruzarse en una versión futura.
+
+### 5.3 Comprobación automática (`comprobar_ejecucion.py`)
+
+19 comprobaciones sobre un servidor de prueba: estado de la API, Swagger, esquema OpenAPI, cuatro lecturas típicas, las dos reglas de alerta, la radiación negativa, el contexto que no afecta la predicción, tres tipos de entrada inválida, el lote frente a lecturas individuales, el lote vacío, la latencia, la exactitud publicada y la reproducción exacta de las etiquetas de K-Means. Se ejecuta con `.\ejecutar_local.ps1 -Modo comprobar`.
+
+---
+
+## 6. Preguntas probables y respuestas
+
+1. **¿Por qué K-Means y no el jerárquico?** La pauta pide un solo algoritmo y el jerárquico no es viable con 105.216 filas (≈88 GB de matriz de distancias) ni tiene `predict()` para lecturas nuevas. K-Means ajusta en ~0,4 s y sus centroides se interpretan físicamente.
+2. **Si la silueta es mejor con k = 2, ¿por qué k = 4?** Porque k = 2 solo separa día y noche. Con k = 4 aparecen dos noches que dependen de la estación y dos niveles de generación; k = 5 solo parte el pico por temperatura. Se acepta una separación estadística menor a cambio de resolución operativa, y se declara.
+3. **¿Qué diferencia a los clusters 0 y 1 si ambos tienen mediana de radiación 0?** La temperatura: 6,6 °C frente a 15 °C. La validación temporal muestra que es la estación del año.
+4. **¿Por qué se corrige la radiación negativa y no la potencia negativa?** La irradiancia no puede ser negativa; esos valores son ruido nocturno. En la potencia el signo tiene significado: negativo acompaña a la radiación alta (correlación −0,96), es generación.
+5. **¿El 99,56 % significa que el sistema acierta el estado real de la planta?** No. Mide concordancia con las etiquetas de K-Means. Sin las filas repetidas entre entrenamiento y prueba es 99,13 %.
+6. **¿Cómo entra una lectura nueva al sistema?** Por `POST /predict`, por lotes en `POST /predict/lote` o como archivo con `clasificar_lote.py`. Las tres usan la misma limpieza, escalador, modelo y reglas.
+7. **¿Usan clima o fase lunar?** No como predictores, porque el histórico no los trae. La API los registra como contexto, y con la fecha reconstruida desde `id` se podrían agregar.

@@ -19,9 +19,15 @@ try {
     if ($Modo -eq 'api') {
         & $runtimePython -u -m uvicorn Desafio_Lechuzas.main:app --host 127.0.0.1 --port 8000 --http h11 --ws none
     } else {
-        & $runtimePython -u 'comprobar_ejecucion.py' --local-server 2>&1 | Tee-Object -FilePath 'Desafio_Lechuzas\ejecucion_pruebas.log'
+        # Start-Process evita que Windows PowerShell 5.1 trate como error los avisos que uvicorn escribe en stderr
+        $log = Join-Path $taskRoot 'Desafio_Lechuzas\ejecucion_pruebas.log'
+        $logErr = Join-Path $taskRoot 'Desafio_Lechuzas\ejecucion_pruebas_servidor.log'
+        $proc = Start-Process -FilePath $runtimePython -ArgumentList '-u', 'comprobar_ejecucion.py', '--local-server' `
+            -NoNewWindow -Wait -PassThru -RedirectStandardOutput $log -RedirectStandardError $logErr
+        Get-Content -LiteralPath $log -Encoding UTF8
+        $taskExitCode = $proc.ExitCode
     }
-    $taskExitCode = $LASTEXITCODE
+    if ($null -eq $taskExitCode) { $taskExitCode = $LASTEXITCODE }
 } finally {
     Pop-Location
 }

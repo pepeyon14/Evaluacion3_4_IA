@@ -56,10 +56,10 @@ print(
         y_test,
         y_pred,
         target_names=[
-            "Cluster 0 (Nocturno/Standby)",
-            "Cluster 1 (Baja Radiación)",
-            "Cluster 2 (Generación Media)",
-            "Cluster 3 (Generación Pico)",
+            "Cluster 0 (Noche fría)",
+            "Cluster 1 (Noche templada y transición)",
+            "Cluster 2 (Generación media)",
+            "Cluster 3 (Generación pico)",
         ],
     )
 )

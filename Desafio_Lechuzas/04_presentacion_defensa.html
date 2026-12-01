@@ -216,7 +216,8 @@
         <p class="rail-title spaced">Defensa</p>
         <a href="#demo"><span>13</span> Demo en vivo</a>
         <a href="#dendrograma"><span>14</span> Dendrograma</a>
-        <a href="#rubrica"><span>15</span> Rúbrica y evidencias</a>
+        <a href="#temporal"><span>15</span> Validación temporal</a>
+        <a href="#rubrica"><span>16</span> Rúbrica y evidencias</a>
       </nav>
     </aside>
 
@@ -291,7 +292,7 @@
         <h2 id="titulo-datos">De cinco columnas a cuatro variables</h2>
         <p class="lead">Potencia (W), radiación (W/m²), temperatura ambiente (°C) y temperatura del panel (°C).</p>
         <div class="grid three slide-body">
-          <article class="card"><span class="label">Inspección</span><strong class="metric">0</strong><h3>Valores nulos</h3><p>Se revisaron 105.216 filas. Se quitó <code>id</code> porque su orden no describe un estado físico.</p></article>
+          <article class="card"><span class="label">Inspección</span><strong class="metric">0</strong><h3>Valores nulos</h3><p>105.216 filas. <code>id</code> es el tiempo (una lectura cada 15 min durante 3 años): no entra en las distancias y se usa para validar. El 47,5 % de las filas se repite.</p></article>
           <article class="card"><span class="label">Limpieza</span><strong class="metric">45.142</strong><h3>Lecturas de radiación negativas</h3><p>Se llevaron a 0 W/m² y se conservaron las filas. La API aplica el mismo criterio.</p></article>
           <article class="card dark"><span class="label">Escalamiento</span><strong class="metric">z = (x − μ) / σ</strong><h3>StandardScaler</h3><p>Centra y escala cada variable para calcular las distancias de K-Means.</p></article>
         </div>
@@ -319,7 +320,7 @@
       </section>
 
       <section class="slide" id="seleccion" aria-labelledby="titulo-seleccion"
-        data-note="Parte por reconocer que k=2 lidera las tres métricas de separación. Con k=4 distinguimos dos niveles de generación y dos estados de baja radiación. El codo muestra rendimientos decrecientes, no prueba un óptimo universal. La silueta se estimó con 10.000 filas aleatorias.">
+        data-note="Parte por reconocer que k=2 lidera las tres métricas de separación. Con k=4 distinguimos dos niveles de generación y dos tipos de noche, fría y templada. k=3 junta todas las noches; k=5 solo parte el pico en dos según la temperatura. El codo muestra rendimientos decrecientes, no prueba un óptimo universal. La silueta se estimó con 10.000 filas aleatorias.">
         <p class="eyebrow">Evaluación 3 · Selección del modelo</p>
         <h2 id="titulo-seleccion">¿Por qué cuatro grupos?</h2>
         <p class="lead">Evaluamos de 2 a 6 grupos. Elegimos cuatro para distinguir regímenes operativos con más detalle.</p>
@@ -344,11 +345,11 @@
             <p class="fine spaced">DB = Davies–Bouldin. CH = Calinski–Harabasz. Silueta estimada con una muestra aleatoria de 10.000 filas.</p>
           </div>
         </div>
-        <p class="callout"><strong>Decisión operativa.</strong> Con <i>k</i> = 2 la separación es mayor según los tres índices. Con <i>k</i> = 4 podemos diferenciar espera, transición, generación media y pico.</p>
+        <p class="callout"><strong>Decisión operativa.</strong> Con <i>k</i> = 2 la separación es mayor según los tres índices. Con <i>k</i> = 4 distinguimos noche fría, noche templada, generación media y pico; <i>k</i> = 5 solo divide el pico según la temperatura.</p>
       </section>
 
       <section class="slide" id="regimenes" aria-labelledby="titulo-regimenes"
-        data-note="Las filas muestran medias de las observaciones asignadas, en unidades originales. Los grupos se numeraron por radiación promedio. Los nombres describen perfiles típicos. Sin hora ni meteorología en el CSV, una lectura de baja radiación no permite identificar por sí sola si ocurrió al amanecer, atardecer o con nubosidad.">
+        data-note="Las filas muestran medias de las observaciones asignadas, en unidades originales. Los grupos se numeraron por radiación promedio. Los nombres describen perfiles típicos. Los grupos 0 y 1 tienen mediana de radiación 0: los separa la temperatura, no el sol. La validación temporal muestra que es la estación del año.">
         <p class="eyebrow">Evaluación 3 · Interpretación de resultados</p>
         <h2 id="titulo-regimenes">Cuatro perfiles operativos</h2>
         <p class="lead">Medias por grupo, ordenadas de menor a mayor radiación. La potencia mantiene el signo del registro original.</p>
@@ -357,14 +358,14 @@
             <caption class="visually-hidden">Tamaño y variables promedio de cada régimen</caption>
             <thead><tr><th scope="col">Régimen</th><th scope="col">Registros</th><th scope="col">Radiación</th><th scope="col">Potencia</th><th scope="col">Ambiente</th><th scope="col">Panel</th></tr></thead>
             <tbody>
-              <tr><th scope="row">0 · Nocturno / espera</th><td>43.012 · 40,9 %<div class="bar" aria-hidden="true"><span style="width:40.9%"></span></div></td><td>11,5 W/m²</td><td>−32,5 W</td><td>6,6 °C</td><td>5,8 °C</td></tr>
-              <tr><th scope="row">1 · Baja radiación</th><td>29.999 · 28,5 %<div class="bar" aria-hidden="true"><span style="width:28.5%"></span></div></td><td>60,0 W/m²</td><td>−163,6 W</td><td>15,0 °C</td><td>15,0 °C</td></tr>
+              <tr><th scope="row">0 · Noche fría / espera</th><td>43.012 · 40,9 %<div class="bar" aria-hidden="true"><span style="width:40.9%"></span></div></td><td>11,5 W/m²</td><td>−32,5 W</td><td>6,6 °C</td><td>5,8 °C</td></tr>
+              <tr><th scope="row">1 · Noche templada y transición</th><td>29.999 · 28,5 %<div class="bar" aria-hidden="true"><span style="width:28.5%"></span></div></td><td>60,0 W/m²</td><td>−163,6 W</td><td>15,0 °C</td><td>15,0 °C</td></tr>
               <tr><th scope="row">2 · Generación media</th><td>14.492 · 13,8 %<div class="bar" aria-hidden="true"><span style="width:13.8%"></span></div></td><td>612,4 W/m²</td><td>−1.783,6 W</td><td>21,0 °C</td><td>25,3 °C</td></tr>
               <tr class="chosen"><th scope="row">3 · Generación pico</th><td>17.713 · 16,8 %<div class="bar" aria-hidden="true"><span style="width:16.8%"></span></div></td><td>952,6 W/m²</td><td>−2.690,1 W</td><td>32,0 °C</td><td>39,5 °C</td></tr>
             </tbody>
           </table>
         </div>
-        <p class="callout"><strong>Hallazgo operativo.</strong> En generación pico, el panel promedia 7,5 °C más que el ambiente. Este perfil ayuda a contextualizar una lectura de alta generación al vigilar su temperatura.</p>
+        <p class="callout"><strong>Lectura física.</strong> Las dos noches se diferencian por temperatura (6,6 °C frente a 15 °C), no por radiación. En generación pico, el panel promedia 7,5 °C más que el ambiente.</p>
       </section>
 
       <section class="slide" id="mapa-regimenes" aria-labelledby="titulo-mapa-regimenes"
@@ -379,7 +380,7 @@
       </section>
 
       <section class="slide" id="hallazgo" aria-labelledby="titulo-hallazgo"
-        data-note="Este es el hallazgo que motiva la alerta eléctrica. Hay 1.048 lecturas con más de 400 W/m² y potencia mayor o igual a cero. K-Means no las separa en un grupo propio: las reparte entre baja radiación, media y pico. Por eso la detección se hace con una regla explícita y no con el régimen.">
+        data-note="Este es el hallazgo que motiva la alerta eléctrica. Hay 1.048 lecturas con más de 400 W/m² y potencia mayor o igual a cero. K-Means no las separa en un grupo propio: las reparte entre noche templada y transición, media y pico. Por eso la detección se hace con una regla explícita y no con el régimen.">
         <p class="eyebrow">Evaluación 4 · Hallazgo operativo</p>
         <h2 id="titulo-hallazgo">Sol sin generación eléctrica</h2>
         <div class="side slide-body">
@@ -388,7 +389,7 @@
           </figure>
           <div class="stack">
             <article class="card dark"><span class="label">Lecturas detectadas</span><strong class="metric">1.048</strong><p>Radiación mayor que 400 W/m² y potencia mayor o igual a 0 W.</p></article>
-            <article class="card"><span class="label">Grupo asignado por K-Means</span><p><strong>58</strong> en baja radiación, <strong>590</strong> en generación media y <strong>400</strong> en generación pico.</p><p class="fine spaced">Ningún régimen las aísla. Por eso la API las detecta con una regla explícita de alerta eléctrica.</p></article>
+            <article class="card"><span class="label">Grupo asignado por K-Means</span><p><strong>58</strong> en noche templada y transición, <strong>590</strong> en generación media y <strong>400</strong> en generación pico.</p><p class="fine spaced">Ningún régimen las aísla. Por eso la API las detecta con una regla explícita de alerta eléctrica.</p></article>
           </div>
         </div>
       </section>
@@ -407,13 +408,13 @@
           </ol>
           <h3>Inferencia para una lectura nueva</h3>
           <ol class="flow grid four">
-            <li><strong><code>POST /predict</code></strong><p>JSON con cuatro variables requeridas</p></li>
+            <li><strong><code>POST /predict</code> o <code>/predict/lote</code></strong><p>Una lectura o hasta 10.000, con cuatro variables requeridas</p></li>
             <li><strong>FastAPI</strong><p>Validación, limpieza y escalador guardado del bosque</p></li>
             <li><strong>Clasificador</strong><p>Régimen y confianza del modelo</p></li>
             <li><strong>Reglas operativas</strong><p>Agregan alerta a la respuesta JSON</p></li>
           </ol>
         </div>
-        <p class="callout"><strong>Alcance demostrado.</strong> Inferencia reproducible por HTTP en entorno local. Clima y fase lunar se devuelven como contexto opcional.</p>
+        <p class="callout"><strong>Alcance demostrado.</strong> Inferencia reproducible por HTTP (≈20 ms por consulta) y por archivo CSV con <code>clasificar_lote.py</code>. Clima y fase lunar se registran como contexto: el modelo no los usa.</p>
       </section>
 
       <section class="slide" id="validacion" aria-labelledby="titulo-validacion"
@@ -422,15 +423,15 @@
         <h2 id="titulo-validacion">¿Qué validamos?</h2>
         <p class="lead">Random Forest se evaluó con una división aleatoria estratificada 80/20 y semilla 42.</p>
         <div class="grid three slide-body">
-          <article class="card dark"><span class="label">Concordancia con K-Means</span><strong class="metric">99,56 <span class="unit">%</span></strong><p>20.952 aciertos y 92 errores en 21.044 filas de prueba. F1 macro de 0,9936.</p></article>
-          <article class="card"><span class="label">Verificación funcional</span><strong class="metric">15/15</strong><p>Comprobaciones de HTTP, reglas de alerta, campos inválidos y reproducción de resultados.</p></article>
+          <article class="card dark"><span class="label">Concordancia con K-Means</span><strong class="metric">99,56 <span class="unit">%</span></strong><p>20.952 aciertos y 92 errores en 21.044 filas de prueba. F1 macro 0,9936. Solo en filas nunca vistas: 99,13 %.</p></article>
+          <article class="card"><span class="label">Verificación funcional</span><strong class="metric">19/19</strong><p>Comprobaciones de HTTP, lotes, latencia, reglas de alerta, entradas inválidas y reproducción de resultados.</p></article>
           <article class="card"><span class="label">Reproducibilidad</span><strong class="metric">0</strong><p>Diferencias entre las etiquetas históricas guardadas y las predicciones de K-Means sobre esas mismas filas con su escalador.</p></article>
         </div>
         <p class="callout"><strong>Límite de la exactitud.</strong> Mide concordancia con etiquetas generadas en el mismo histórico. De los 92 errores, 49 fueron confusiones entre generación media y pico.</p>
       </section>
 
       <section class="slide" id="errores" aria-labelledby="titulo-errores"
-        data-note="La diagonal son los aciertos. En rojo, las dos celdas que más pesan: 21 lecturas de media clasificadas como pico y 28 al revés. Son regímenes vecinos que se solapan en el plano radiación–potencia. Nocturno casi no se confunde.">
+        data-note="La diagonal son los aciertos. En rojo, las dos celdas que más pesan: 21 lecturas de media clasificadas como pico y 28 al revés. Son regímenes vecinos que se solapan en el plano radiación–potencia. La noche fría casi no se confunde.">
         <p class="eyebrow">Evaluación 3 · Validación del clasificador</p>
         <h2 id="titulo-errores">¿Dónde se equivoca el Random Forest?</h2>
         <div class="side slide-body">
@@ -439,8 +440,8 @@
           </figure>
           <div class="stack">
             <article class="card dark"><span class="label">Media ↔ pico</span><strong class="metric">49 <span class="unit">de 92</span></strong><p>21 de media clasificadas como pico y 28 en sentido inverso. Son regímenes vecinos.</p></article>
-            <article class="card"><span class="label">Baja radiación → media</span><strong class="metric">22</strong><p>El segundo foco de error está en la transición hacia generación media.</p></article>
-            <article class="card"><span class="label">Nocturno</span><strong class="metric">8.601 <span class="unit">de 8.603</span></strong><p>El régimen nocturno prácticamente no se confunde.</p></article>
+            <article class="card"><span class="label">Noche templada → media</span><strong class="metric">22</strong><p>El segundo foco de error está en las lecturas de transición, al amanecer y al atardecer.</p></article>
+            <article class="card"><span class="label">Noche fría</span><strong class="metric">8.601 <span class="unit">de 8.603</span></strong><p>La noche fría prácticamente no se confunde.</p></article>
           </div>
         </div>
       </section>
@@ -450,7 +451,7 @@
         <p class="eyebrow">Evaluación 4 · Conclusiones</p>
         <h2 id="titulo-cierre">De una medición aislada a un estado interpretable</h2>
         <div class="grid three slide-body">
-          <article class="card"><h3>Qué descubrimos</h3><p>Cuatro regímenes que describen cambios de radiación, potencia registrada y temperatura en el histórico.</p></article>
+          <article class="card"><h3>Qué descubrimos</h3><p>Cuatro regímenes físicos: dos noches que separa la estación y dos niveles de generación. Calzan con la hora y el mes, que K-Means nunca vio.</p></article>
           <article class="card"><h3>Qué entregamos</h3><p>Un flujo de entrenamiento e inferencia reproducible y una API local que devuelve régimen y alertas por reglas.</p></article>
           <article class="card dark"><h3>Qué falta validar</h3><p>Probar en periodos nuevos y contrastar las alertas con eventos de operación confirmados antes de integrarlas al monitoreo de planta.</p></article>
         </div>
@@ -493,22 +494,38 @@
           <summary>Cómo iniciar la API o repetir las comprobaciones</summary>
           <p>Desde la raíz del repositorio, en PowerShell, inicia la API y deja esa terminal abierta.</p>
           <pre>.\.venv\Scripts\python.exe -m uvicorn Desafio_Lechuzas.main:app --host 127.0.0.1 --port 8000 --http h11 --ws none</pre>
-          <p>En una segunda terminal puedes ejecutar <code>.\.venv\Scripts\python.exe .\comprobar_ejecucion.py</code>. Para generar los modelos y el CSV etiquetado en una instalación nueva, sigue el README del repositorio.</p>
+          <p>En una segunda terminal puedes ejecutar <code>.\.venv\Scripts\python.exe .\comprobar_ejecucion.py</code>. Para un archivo completo: <code>.\.venv\Scripts\python.exe Desafio_Lechuzas\clasificar_lote.py lecturas.csv</code>. Para generar los modelos y el CSV etiquetado en una instalación nueva, sigue el README del repositorio.</p>
         </details>
       </section>
 
       <section class="slide" id="dendrograma" aria-labelledby="titulo-dendrograma"
-        data-note="El jerárquico no es viable con 105.216 filas, así que se aplicó a una muestra aleatoria de 5.000 con el mismo escalador de K-Means y enlace Ward. La primera división, muy alta, separa lecturas con sol y sin sol: por eso k=2 tiene la mejor silueta. Cortando en 4 grupos coincide en 88,6 % con K-Means; las mezclas están entre nocturno y baja radiación, y entre generación media y pico.">
-        <p class="eyebrow">Respaldo · Comparación con el jerárquico</p>
+        data-note="No es parte de la solución: el único algoritmo implementado es K-Means. Esta lámina ilustra el lado jerárquico del mapa conceptual. El jerárquico no es viable con 105.216 filas, así que se dibujó sobre una muestra aleatoria de 5.000 con el escalador de K-Means y enlace Ward. La primera división, muy alta, separa lecturas con sol y sin sol: por eso k=2 tiene la mejor silueta. Cortando en 4 grupos coincide en 88,6 % con K-Means; las mezclas están entre noche fría y noche templada, y entre generación media y pico.">
+        <p class="eyebrow">Respaldo · Ilustración del mapa conceptual (no es la solución implementada)</p>
         <h2 id="titulo-dendrograma">Dendrograma sobre una muestra</h2>
         <div class="slide-body">
           <figure class="graph">
-            <img class="fit dendro" src="graficos/presentacion/dendrograma.png" alt="Dendrograma con enlace Ward sobre 5.000 lecturas. La unión más alta, cerca de 175, separa sin sol de con sol. Una línea roja corta el árbol en 4 grupos, cada uno coloreado con el régimen de K-Means que domina: baja radiación, nocturno, generación pico y generación media. Bajo cada hoja, una barra muestra la mezcla de regímenes de K-Means.">
+            <img class="fit dendro" src="graficos/presentacion/dendrograma.png" alt="Dendrograma con enlace Ward sobre 5.000 lecturas. La unión más alta, cerca de 175, separa sin sol de con sol. Una línea roja corta el árbol en 4 grupos, cada uno coloreado con el régimen de K-Means que domina: noche templada, noche fría, generación pico y generación media. Bajo cada hoja, una barra muestra la mezcla de regímenes de K-Means.">
           </figure>
           <div class="grid three spaced">
             <article class="card dark"><span class="label">Coincidencia con K-Means</span><strong class="metric">88,6 <span class="unit">%</span></strong><p>Corte en 4 grupos · Rand ajustado 0,51. Muestra de 5.000 lecturas (la matriz completa ocuparía ~88 GB).</p></article>
             <article class="card"><span class="label">Primera división</span><p>Separa <strong>con sol</strong> de <strong>sin sol</strong>: por eso k=2 tiene la mejor silueta.</p></article>
-            <article class="card"><span class="label">Dónde difieren</span><p>Cada grupo corresponde a un régimen distinto. Las mezclas están en las fronteras: <strong>nocturno ↔ baja radiación</strong> y <strong>media ↔ pico</strong>.</p></article>
+            <article class="card"><span class="label">Dónde difieren</span><p>Cada grupo corresponde a un régimen distinto. Las mezclas están en las fronteras: <strong>noche fría ↔ noche templada</strong> y <strong>media ↔ pico</strong>.</p></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" id="temporal" aria-labelledby="titulo-temporal"
+        data-note="El id resultó ser el tiempo: 105.216 = 96 lecturas por día por 1.096 días. K-Means nunca vio esa columna. Aun así, la radiación máxima cae a las 13:30, de madrugada solo hay regímenes nocturnos, y la noche fría es el 98 % de las lecturas sin sol en julio y el 21 % en enero: invierno y verano del hemisferio sur. Se supone que la primera lectura es el 1 de enero a las 00:00; el resultado es coherente con esa suposición.">
+        <p class="eyebrow">Respaldo · Validación con información que K-Means no vio</p>
+        <h2 id="titulo-temporal">Los regímenes siguen al reloj y a las estaciones</h2>
+        <div class="slide-body">
+          <figure class="graph">
+            <img class="fit" src="graficos/presentacion/validacion_temporal.png" alt="Izquierda: proporción de cada régimen por hora del día; de madrugada solo hay noche fría y noche templada, y la generación pico se concentra entre las 10 y las 18 horas. Derecha: entre las lecturas sin radiación, la noche fría pasa de 21 por ciento en enero a 98 por ciento en julio.">
+          </figure>
+          <div class="grid three spaced">
+            <article class="card dark"><span class="label">El id es el tiempo</span><strong class="metric">15 <span class="unit">min</span></strong><p>105.216 = 96 lecturas por día × 1.096 días. La radiación se repite cada 24 h (autocorrelación 0,87).</p></article>
+            <article class="card"><span class="label">Reloj</span><strong class="metric">13:30</strong><p>Hora de máxima radiación media, coherente con el mediodía solar en Chile.</p></article>
+            <article class="card"><span class="label">Estación</span><strong class="metric">98 % · 21 %</strong><p>Noche fría entre las lecturas sin sol, en julio y en enero: los grupos 0 y 1 separan invierno y verano.</p></article>
           </div>
         </div>
       </section>
@@ -520,9 +537,9 @@
         <div class="grid two slide-body">
           <article class="card">
             <h3>Evaluación 3</h3>
-            <p><strong>Mapa conceptual.</strong> <a href="#mapa">Comparación de los tres enfoques</a> y <a href="#dendrograma">dendrograma sobre una muestra</a>.</p>
-            <p class="spaced"><strong>Algoritmo implementado y explicado.</strong> <a href="#datos">EDA y preparación</a>, <a href="#exploracion">exploración visual</a>, <a href="#seleccion">selección de k</a>, <a href="#regimenes">perfiles físicos</a> y <a href="#mapa-regimenes">regímenes en el plano</a>. Respaldo en el notebook y en <code>01_clusterizacion_y_eda.py</code>.</p>
-            <p class="spaced"><strong>Automatización.</strong> <a href="#arquitectura">Entrenamiento e inferencia</a>, <a href="#validacion">validación</a> y <a href="#errores">matriz de confusión</a>. Respaldo en <code>02_entrenar_clasificador.py</code>, <code>main.py</code> y <code>comprobar_ejecucion.py</code>.</p>
+            <p><strong>Mapa conceptual.</strong> <a href="#mapa">Comparación de los tres enfoques</a> e <a href="#dendrograma">ilustración del dendrograma</a> sobre una muestra.</p>
+            <p class="spaced"><strong>Algoritmo implementado y explicado.</strong> <a href="#datos">EDA y preparación</a>, <a href="#exploracion">exploración visual</a>, <a href="#seleccion">selección de k</a>, <a href="#regimenes">perfiles físicos</a>, <a href="#mapa-regimenes">regímenes en el plano</a> y <a href="#temporal">validación temporal</a>. Respaldo en el notebook y en <code>01_clusterizacion_y_eda.py</code>.</p>
+            <p class="spaced"><strong>Automatización.</strong> <a href="#arquitectura">Entrenamiento e inferencia</a>, <a href="#validacion">validación</a> y <a href="#errores">matriz de confusión</a>. Respaldo en <code>02_entrenar_clasificador.py</code>, <code>main.py</code>, <code>clasificar_lote.py</code> y <code>comprobar_ejecucion.py</code>.</p>
           </article>
           <article class="card">
             <h3>Evaluación 4</h3>
@@ -538,7 +555,7 @@
   <aside class="notes" id="speaker-notes" hidden aria-label="Notas del presentador"><p><strong>Notas</strong><span id="note-text"></span></p></aside>
   <footer class="controls">
     <button class="button" type="button" id="previous-slide" aria-label="Diapositiva anterior">← <span>Anterior</span></button>
-    <span class="status" id="slide-counter" aria-live="polite">1 / 15</span>
+    <span class="status" id="slide-counter" aria-live="polite">1 / 16</span>
     <div class="progress" aria-hidden="true"><span id="progress-fill"></span></div>
     <button class="button primary" type="button" id="next-slide" aria-label="Diapositiva siguiente"><span>Siguiente</span> →</button>
   </footer>

@@ -26,7 +26,7 @@ if LOCAL_SERVER:
     import uvicorn
 
     server = uvicorn.Server(uvicorn.Config("Desafio_Lechuzas.main:app", host="127.0.0.1",
-                                          port=PORT, http="h11", ws="none", log_level="info"))
+                                          port=PORT, http="h11", ws="none", log_level="warning"))
     server_thread = threading.Thread(target=server.run, daemon=True)
     server_thread.start()
 
@@ -93,9 +93,28 @@ _, zero = request("POST", "/predict", {**night, "Radiacion": 0})
 check("Radiacion negativa procesada como cero", negative == zero, {"negativa": negative, "cero": zero})
 _, context = request("POST", "/predict", {**night, "condicion_climatica": "Lluvia", "fase_lunar": "Luna Nueva"})
 check("Clima y fase lunar son contexto, no predictores", negative["cluster"] == context["cluster"] and negative["confianza_modelo"] == context["confianza_modelo"], {"base": negative, "contexto_modificado": context})
-for name, payload in [("Rechazo de campos faltantes", {}), ("Rechazo de dato no numerico", {**night, "Potencia": "abc"})]:
+for name, payload in [("Rechazo de campos faltantes", {}), ("Rechazo de dato no numerico", {**night, "Potencia": "abc"}),
+                      ("Rechazo de valor fisicamente imposible", {**night, "Radiacion": 50000})]:
     status, body = request("POST", "/predict", payload)
     check(name, status == 422, {"status": status, "body": body})
+
+lote = [dict(zip(columns, values)) for _, values in cases]
+status, body = request("POST", "/predict/lote", lote)
+individuales = [request("POST", "/predict", lectura)[1]["cluster"] for lectura in lote]
+check("Lote clasifica igual que lecturas individuales",
+      status == 200 and body.get("total") == len(lote) and [r["cluster"] for r in body["resultados"]] == individuales,
+      {"status": status, "total": body.get("total") if isinstance(body, dict) else None,
+       "por_regimen": body.get("por_regimen") if isinstance(body, dict) else None})
+status, body = request("POST", "/predict/lote", [])
+check("Rechazo de lote vacio", status == 422, {"status": status})
+
+tiempos = []
+for _ in range(20):
+    inicio = time.perf_counter()
+    request("POST", "/predict", dict(zip(columns, cases[2][1])))
+    tiempos.append((time.perf_counter() - inicio) * 1000)
+latencia = float(np.median(tiempos))
+check("Latencia mediana por consulta HTTP menor a 200 ms", latencia < 200, {"mediana_ms": round(latencia, 1)})
 
 df = pd.read_csv(APP_DIR / "10 - lechuzas_etiquetado.csv")
 X, y = df[columns], df["cluster"]

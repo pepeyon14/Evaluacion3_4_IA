@@ -1,8 +1,11 @@
-pandas
-numpy
-scikit-learn
-joblib
-matplotlib
-fastapi
-uvicorn
-pydantic
+# Versiones con las que se entrenaron los modelos .pkl (Python 3.12).
+# Otra versión de scikit-learn puede no cargar los modelos guardados.
+pandas==3.1.1
+numpy==2.5.4
+scikit-learn==1.9.1
+scipy==1.18.1
+joblib==1.6.0
+matplotlib==3.11.2
+fastapi==0.115.6
+uvicorn==0.34.0
+pydantic==2.14.3

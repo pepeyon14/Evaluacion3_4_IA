@@ -1,8 +1,10 @@
-"""Dendrograma (clustering jerárquico aglomerativo, enlace Ward) sobre una muestra.
+"""Ilustración del enfoque jerárquico para el mapa conceptual (no forma parte de la solución).
 
-El jerárquico completo no es viable con 105.216 filas (matriz de distancias de ~88 GB),
-así que se aplica a una muestra aleatoria y se compara con las etiquetas de K-Means.
-Bajo cada hoja se muestra qué regímenes de K-Means contiene.
+La solución implementada usa un único algoritmo de agrupamiento: K-Means (01_clusterizacion_y_eda.py).
+Este script solo dibuja un dendrograma (enlace Ward) sobre una muestra de 5.000 lecturas para
+contrastar en la práctica lo que el mapa conceptual dice en teoría: el jerárquico completo no es
+viable con 105.216 filas (matriz de distancias de ~88 GB) y su árbol se compara con las etiquetas
+de K-Means. Bajo cada hoja se muestra qué regímenes de K-Means contiene.
 Requiere haber ejecutado 01_clusterizacion_y_eda.py.
 """
 import os
@@ -26,7 +28,7 @@ HOJAS = 30
 
 INK, MUTED, LINE, ALERT, GRIS = "#142c29", "#4a625e", "#d5ded5", "#c8553d", "#9fbab2"
 COLORES = {0: "#10362f", 1: "#6fa596", 2: "#e0a93c", 3: "#c8553d"}
-NOMBRES = {0: "Nocturno", 1: "Baja radiación", 2: "Generación media", 3: "Generación pico"}
+NOMBRES = {0: "Noche fría", 1: "Noche templada", 2: "Generación media", 3: "Generación pico"}
 
 plt.rcParams.update({
     "font.family": ["Segoe UI", "DejaVu Sans"], "font.size": 15, "text.color": INK,

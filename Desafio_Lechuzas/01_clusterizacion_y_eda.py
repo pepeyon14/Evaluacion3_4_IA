@@ -33,7 +33,8 @@ print(f"    Columnas: {list(df.columns)}")
 print(f"    Valores nulos totales: {df.isnull().sum().sum()}")
 
 # 2. Preprocesamiento y limpieza física
-# 2.1 Eliminar columna 'id' (no aporta información física y distorsiona distancias)
+# 2.1 Quitar 'id' de las variables: es el índice temporal (una lectura cada 15 min),
+#     no una medición física; incluirlo agruparía por fecha en vez de por comportamiento
 df_clean = df.drop(columns=["id"]).copy()
 
 # 2.2 Corregir valores negativos en 'Radiacion' (ruido nocturno del sensor piranómetro)
@@ -61,7 +62,7 @@ for k in k_values:
     km = KMeans(n_clusters=k, random_state=42, n_init=10)
     labels_k = km.fit_predict(X_scaled)
     inertia = km.inertia_
-    # Muestra estratificada aleatoria de 10,000 puntos para Silhouette rápido y exacto
+    # Silhouette sobre una muestra aleatoria de 10.000 puntos (calcularla completa es O(N²))
     sil = silhouette_score(X_scaled, labels_k, sample_size=10000, random_state=42)
     db = davies_bouldin_score(X_scaled, labels_k)
     ch = calinski_harabasz_score(X_scaled, labels_k)
@@ -83,7 +84,7 @@ kmeans_raw = KMeans(n_clusters=K_OPTIMO, random_state=42, n_init=10)
 raw_clusters = kmeans_raw.fit_predict(X_scaled)
 
 # Ordenar los clusters de menor a mayor Radiación promedio para que el número
-# de cluster tenga sentido físico directo (0=Noche, 1=Baja, 2=Media, 3=Pico)
+# de cluster tenga sentido físico directo (0=Noche fría, 1=Noche templada, 2=Media, 3=Pico)
 cluster_means_rad = [
     df_clean.loc[raw_clusters == c, "Radiacion"].mean() for c in range(K_OPTIMO)
 ]
@@ -97,10 +98,10 @@ kmeans_raw.labels_ = np.vectorize(remap.get)(raw_clusters)
 df_clean["cluster"] = kmeans_raw.labels_
 
 NOMBRES_REGIMENES = {
-    0: "Operación Nocturna / Standby",
-    1: "Baja Radiación / Transición",
-    2: "Generación Media / Templada",
-    3: "Generación Pico / Alta Temp. Panel",
+    0: "Noche fría / Standby",
+    1: "Noche templada y transición",
+    2: "Generación media",
+    3: "Generación pico / Alta temp. panel",
 }
 df_clean["regimen_operativo"] = df_clean["cluster"].map(NOMBRES_REGIMENES)
 

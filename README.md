@@ -1,95 +1,79 @@
-# ☀️ Evaluación 3 y 4 — Segmentación Fotovoltaica y Automatización en Producción (Planta Lechuzas)
+# Evaluaciones 3 y 4 — Segmentación fotovoltaica y automatización en producción (Planta Lechuzas)
 
-Repositorio oficial para la **Evaluación 3 y Evaluación 4 de Inteligencia Artificial**, enfocado en el análisis de regímenes operativos de paneles solares fotovoltaicos (`10 - lechuzasdataset.csv`, con **105,216 registros**) mediante aprendizaje no supervisado (**K-Means**) y su automatización en producción como servicio web (**FastAPI + Random Forest**).
+Análisis de los regímenes operativos de una planta fotovoltaica a partir de `10 - lechuzasdataset.csv` (105.216 lecturas de potencia, radiación, temperatura ambiente y temperatura del panel). Se descubren los regímenes con **K-Means** (aprendizaje no supervisado) y se automatiza su asignación a lecturas nuevas con un **Random Forest** servido por **FastAPI**.
 
-> 📘 **Para una explicación pedagógica paso a paso de todo el proyecto y guía de defensa oral, revisa también:** [`Desafio_Lechuzas/EXPLICACION_COMPLETA_PROYECTO.md`](Desafio_Lechuzas/EXPLICACION_COMPLETA_PROYECTO.md)
+La explicación completa de las decisiones está en [`Desafio_Lechuzas/EXPLICACION_COMPLETA_PROYECTO.md`](Desafio_Lechuzas/EXPLICACION_COMPLETA_PROYECTO.md).
 
----
+## Entregables según la pauta
 
-## 📁 Estructura del Repositorio
+| Entregable | Dónde está |
+| :--- | :--- |
+| **Ev. 3 · Mapa conceptual** (K-Means vs. jerárquico vs. clasificación) | `03_mapa_conceptual_y_presentacion.html` (sección 1), lámina 2 de `04_presentacion_defensa.html`, sección 1 del notebook |
+| **Ev. 3 · Algoritmo implementado y explicado** (EDA, preprocesamiento, k, resultados) | `Notebook_Ev3_Segmentacion_Fotovoltaica.ipynb` y `01_clusterizacion_y_eda.py` |
+| **Ev. 3 · Automatización en producción** | `02_entrenar_clasificador.py`, `main.py` (API), `clasificar_lote.py` (CSV), `models/`, `comprobar_ejecucion.py` |
+| **Ev. 4 · Presentación ejecutiva/técnica** | `04_presentacion_defensa.html` |
+
+Se implementó **un único algoritmo de agrupamiento (K-Means)**. `06_dendrograma_muestra.py` solo dibuja un dendrograma sobre una muestra de 5.000 lecturas para ilustrar el lado jerárquico del mapa conceptual.
+
+## Estructura
 
 ```text
 Evaluacion3_4_IA/
 ├── Desafio_Lechuzas/
-│   ├── EXPLICACION_COMPLETA_PROYECTO.md               # Explicación detallada paso a paso y guía para defensa oral (Ev. 4)
-│   ├── Notebook_Ev3_Segmentacion_Fotovoltaica.ipynb   # Jupyter Notebook documentado con EDA, K-Means y Clasificación
-│   ├── 01_clusterizacion_y_eda.py                     # Paso 1: Limpieza, EDA, Método del Codo y K-Means (k=4)
-│   ├── 02_entrenar_clasificador.py                    # Paso 2: Entrenamiento RandomForest (99.56% Acc) y serialización (.pkl)
-│   ├── main.py                                        # Paso 3: API REST en FastAPI para inferencia y alertas en producción
-│   ├── 03_mapa_conceptual_y_presentacion.html         # Paso 4: Mapa conceptual interactivo, gráficos y simulador web
-│   ├── 10 - lechuzasdataset.csv                       # Dataset original de monitoreo solar (105,216 filas x 5 columnas)
-│   ├── 11 - IA -Desafío Segmentación...pdf            # Enunciado y rúbrica oficial (Ev. 3 y Ev. 4)
-│   ├── models/                                        # Artefactos serializados (.pkl) listos para producción
-│   │   ├── clasificador_solar_rf.pkl
-│   │   ├── kmeans_solar.pkl
-│   │   ├── scaler_kmeans.pkl                         # Escalador del agrupamiento
-│   │   └── scaler_solar.pkl                          # Escalador del Random Forest
-│   └── graficos/                                      # Generados al ejecutar el notebook
-│       ├── metricas_evaluacion_k.csv                  # Tabla de Inercia, Silhouette, Davies-Bouldin y Calinski-Harabasz
-│       ├── eda_histogramas.png                        # Distribución de las 4 variables
-│       ├── eda_correlacion.png                        # Correlación y radiación vs. potencia
-│       ├── seleccion_k.png                            # Codo y métricas internas para k = 2..6
-│       ├── clusters_dispersion.png                    # Regímenes en radiación–potencia y delta térmico
-│       ├── clusters_boxplot.png                       # Perfil de cada régimen por variable
-│       └── matriz_confusion_rf.png                    # Errores del Random Forest en prueba
-├── requirements.txt                                   # Librerías necesarias para ejecutar todo el proyecto
-└── README.md                                          # Documentación general del repositorio
+│   ├── 10 - lechuzasdataset.csv                    Dataset original (105.216 filas × 5 columnas)
+│   ├── 11 - IA -Desafío Segmentación ... .pdf      Enunciado y pauta
+│   ├── Notebook_Ev3_Segmentacion_Fotovoltaica.ipynb  EDA, K-Means, validación, clasificador y conclusiones (ejecutado)
+│   ├── 01_clusterizacion_y_eda.py                  Limpieza, métricas k = 2..6, K-Means k = 4, CSV etiquetado
+│   ├── 02_entrenar_clasificador.py                 Random Forest (80/20 estratificado) y serialización
+│   ├── main.py                                     API FastAPI: POST /predict y POST /predict/lote
+│   ├── clasificar_lote.py                          Clasifica un CSV de lecturas nuevas sin levantar la API
+│   ├── 03_mapa_conceptual_y_presentacion.html      Mapa conceptual, resultados y simulación local
+│   ├── 04_presentacion_defensa.html                Presentación de la Evaluación 4
+│   ├── 05_graficos_presentacion.py                 Genera los gráficos de la presentación
+│   ├── 06_dendrograma_muestra.py                   Ilustración del jerárquico sobre una muestra
+│   ├── EXPLICACION_COMPLETA_PROYECTO.md            Explicación de decisiones y resultados
+│   ├── models/                                     Modelos .pkl entrenados
+│   └── graficos/                                   Gráficos del notebook, métricas de k y gráficos de la presentación
+├── comprobar_ejecucion.py                          19 comprobaciones automáticas (API, lotes, reglas, reproducibilidad)
+├── ejecutar_local.ps1                              Entrenar, levantar la API o comprobar, en Windows
+└── requirements.txt                                Versiones exactas usadas para entrenar
 ```
 
----
+## Resultados
 
-## 📊 Resultados Reales Obtenidos sobre las 105,216 Filas
+### Selección de k (105.216 filas escaladas)
 
-### 1. Evaluación de Hiperparámetros en K-Means ($k = 2..6$)
-
-| $k$ (Clusters) | Inercia (WCSS - Codo) | Silhouette Score | Índice Davies-Bouldin | Índice Calinski-Harabasz |
+| k | Inercia | Silhouette | Davies-Bouldin | Calinski-Harabasz |
 | :---: | :---: | :---: | :---: | :---: |
-| **2** | `102,651.4` | `0.6910` | `0.4902` | `326,156.8` |
-| **3** | `72,264.5` | `0.5794` | `0.8139` | `253,772.4` |
-| **4 (Elegido)** | **`53,214.3`** | **`0.4345`** | **`0.8740`** | **`242,304.7`** |
-| **5** | `44,616.7` | `0.4117` | `0.9225` | `221,811.7` |
-| **6** | `37,498.4` | `0.4247` | `0.9171` | `215,126.4` |
+| 2 | 102.651,4 | 0,6910 | 0,4902 | 326.156,8 |
+| 3 | 72.264,5 | 0,5794 | 0,8139 | 253.772,4 |
+| **4 (elegido)** | **53.214,3** | **0,4345** | **0,8740** | **242.304,7** |
+| 5 | 44.616,7 | 0,4117 | 0,9225 | 221.811,7 |
+| 6 | 37.498,4 | 0,4247 | 0,9171 | 215.126,4 |
 
-### 2. Perfil Físico de los 4 Regímenes Fotovoltaicos Descubiertos ($k = 4$)
+Las tres métricas internas prefieren k = 2, que solo separa lecturas con sol y sin sol. Se eligió k = 4 por resolución operativa: k = 3 junta todas las noches y k = 5 solo divide el pico según la temperatura. La silueta se estimó con una muestra aleatoria de 10.000 filas.
 
-| Cluster | Régimen Operativo | Registros (%) | Potencia Media | Radiación Media | Temp. Ambiente | Temp. Panel |
+### Regímenes (k = 4)
+
+| Cluster | Régimen | Lecturas | Radiación media | Potencia media | Ambiente | Panel |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: |
-| **0** | **Operación Nocturna / Standby** | `43,012` (`40.9%`) | `-32.5 W` | `11.5 W/m²` | `6.6 °C` | `5.8 °C` |
-| **1** | **Baja Radiación / Transición** | `29,999` (`28.5%`) | `-163.6 W` | `60.0 W/m²` | `15.0 °C` | `15.0 °C` |
-| **2** | **Generación Media / Templada** | `14,492` (`13.8%`) | `-1,783.6 W` | `612.4 W/m²` | `21.0 °C` | `25.3 °C` |
-| **3** | **Generación Pico / Alta Temp. Panel** | `17,713` (`16.8%`) | `-2,690.1 W` | `952.6 W/m²` | `32.0 °C` | `39.5 °C` |
+| 0 | Noche fría / Standby | 43.012 (40,9 %) | 11,5 W/m² | −32,5 W | 6,6 °C | 5,8 °C |
+| 1 | Noche templada y transición | 29.999 (28,5 %) | 60,0 W/m² | −163,6 W | 15,0 °C | 15,0 °C |
+| 2 | Generación media | 14.492 (13,8 %) | 612,4 W/m² | −1.783,6 W | 21,0 °C | 25,3 °C |
+| 3 | Generación pico / Alta temp. panel | 17.713 (16,8 %) | 952,6 W/m² | −2.690,1 W | 32,0 °C | 39,5 °C |
 
-### 3. Rendimiento del Clasificador Supervisado en Producción (`RandomForestClassifier`)
-* **Conjunto de Prueba (20% estratificado = `21,044` filas)**:
-  * **Accuracy**: **`99.56%` (`0.9956`)**
-  * **Macro Avg F1-Score**: **`0.99`**
+Los clusters 0 y 1 tienen mediana de radiación 0: los separa la temperatura. El `id` resultó ser el tiempo (una lectura cada 15 minutos durante 3 años) y permite comprobarlo: entre las lecturas sin sol, la noche fría es el 98 % en julio y el 21 % en enero.
 
----
+### Clasificador en producción
 
-## 🛠️ Instrucciones Rápidas de Ejecución
+- Exactitud en prueba (21.044 filas, 20 % estratificado): **99,56 %**; F1 macro 0,9936.
+- Solo en las 10.522 filas de prueba que no aparecen en entrenamiento: **99,13 %**.
+- La exactitud mide concordancia con las etiquetas de K-Means, no con estados confirmados por operadores.
+- Latencia mediana de la API: ≈20 ms por consulta.
 
-### 1. Instalar dependencias
-```powershell
-python -m pip install -r requirements.txt
-```
+## Ejecución en Windows
 
-### 2. (Opcional) Re-entrenar Clusterización y Clasificador
-*(Los modelos `.pkl` ya vienen entrenados en `Desafio_Lechuzas/models/`, pero puedes regenerarlos cuando quieras)*:
-```powershell
-python "Desafio_Lechuzas/01_clusterizacion_y_eda.py"
-python "Desafio_Lechuzas/02_entrenar_clasificador.py"
-```
-
-### 3. Iniciar la API de Producción (FastAPI)
-```powershell
-python -m uvicorn Desafio_Lechuzas.main:app --reload --port 8000
-```
-Abre en tu navegador: **http://127.0.0.1:8000/docs**
-
-
-## Ejecución desde VS Code en Windows
-
-Abre la carpeta que contiene este README. Para preparar una copia nueva en PowerShell:
+Desde la carpeta que contiene este README, en PowerShell:
 
 ```powershell
 py -3.12 -m venv .venv
@@ -97,6 +81,27 @@ py -3.12 -m venv .venv
 .\ejecutar_local.ps1 -Modo entrenar
 ```
 
-Con el entorno y los modelos preparados, usa `.\ejecutar_local.ps1 -Modo api` para abrir la API en http://127.0.0.1:8000/docs. El HTML incluye una simulación local por centroides. El servicio ejecuta Random Forest.
+`-Modo entrenar` ejecuta `01_clusterizacion_y_eda.py` y `02_entrenar_clasificador.py` (genera el CSV etiquetado, que no se versiona) y luego las comprobaciones. Otros modos:
 
-La comprobación automática (`.\ejecutar_local.ps1 -Modo comprobar`) utiliza el CSV etiquetado generado durante el entrenamiento y crea un servidor de prueba en el puerto 8001.
+```powershell
+.\ejecutar_local.ps1 -Modo api
+```
+
+```powershell
+.\ejecutar_local.ps1 -Modo comprobar
+```
+
+Con la API activa, Swagger queda en http://127.0.0.1:8000/docs. Para clasificar un archivo sin la API:
+
+```powershell
+.\.venv\Scripts\python.exe Desafio_Lechuzas\clasificar_lote.py lecturas_nuevas.csv
+```
+
+El CSV de entrada necesita las columnas `Potencia`, `Radiacion`, `Temperatura` y `Temperatura panel`; el resultado agrega régimen, confianza, delta térmico y alertas.
+
+### Reglas de alerta de la API
+
+- **Eléctrica:** radiación > 400 W/m² y potencia ≥ 0 W (sol sin generación; 1.048 casos en el histórico).
+- **Térmica:** temperatura del panel ≥ 48 °C o panel − ambiente ≥ 15 °C.
+
+La condición climática y la fase lunar se aceptan como contexto y se devuelven en la respuesta, pero el modelo no las usa porque el histórico no las contiene.
