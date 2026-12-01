@@ -82,9 +82,9 @@ for name, values in cases:
     status, body = request("POST", "/predict", dict(zip(columns, values)))
     valid = status == 200 and body.get("cluster") in range(4) and 0 <= body.get("confianza_modelo", -1) <= 1
     if "electrica" in name:
-        valid = valid and "CRÍTICA" in body.get("alerta_operativa", "")
+        valid = valid and "CRITICA" in body.get("alerta_operativa", "")
     if "termica" in name:
-        valid = valid and "TÉRMICA" in body.get("alerta_operativa", "")
+        valid = valid and "TERMICA" in body.get("alerta_operativa", "")
     check(name, valid, {"status": status, "body": body})
 
 night = dict(zip(columns, [8, -5, 17, 15]))

@@ -4,8 +4,8 @@ Uso:
     python Desafio_Lechuzas/clasificar_lote.py lecturas_nuevas.csv [salida.csv]
 
 El CSV debe traer las columnas Potencia, Radiacion, Temperatura y Temperatura panel
-(otras columnas, como id, se conservan). Usa la misma función `diagnosticar` que la API,
-así que el preprocesamiento, el modelo y las alertas son idénticos.
+(otras columnas, como id, se conservan). Usa la misma funcion `diagnosticar` que la API,
+asi que el preprocesamiento, el modelo y las alertas son identicos.
 """
 import os
 import sys
@@ -28,5 +28,5 @@ resultado.to_csv(salida, index=False)
 
 print(f"[OK] {len(resultado):,} lecturas clasificadas -> {salida}")
 for c in range(4):
-    print(f"    {c} · {REGIMENES_SOLARES[c]['nombre']}: {(resultado['cluster'] == c).sum():,}")
+    print(f"    {c} - {REGIMENES_SOLARES[c]['nombre']}: {(resultado['cluster'] == c).sum():,}")
 print(f"    Lecturas con alerta: {(resultado['alerta_operativa'] != SIN_ALERTA).sum():,}")

@@ -1,7 +1,7 @@
-"""Genera los gráficos de 04_presentacion_defensa.html con la paleta de la presentación.
+"""Genera los graficos de 04_presentacion_defensa.html con la paleta de la presentacion.
 
 Requiere haber ejecutado 01_clusterizacion_y_eda.py y 02_entrenar_clasificador.py.
-Las imágenes quedan en graficos/presentacion/.
+Las imagenes quedan en graficos/presentacion/.
 """
 import os
 
@@ -50,7 +50,7 @@ crudo.columns = crudo.columns.str.strip()
 df = pd.read_csv(os.path.join(BASE_DIR, "10 - lechuzas_etiquetado.csv"))
 muestra = df.sample(20000, random_state=42)
 
-# 1. Distribución de las variables originales
+# 1. Distribucion de las variables originales
 fig, axes = plt.subplots(1, 4, figsize=(14, 3.2))
 for ax, col in zip(axes, VARIABLES):
     ax.hist(crudo[col], bins=50, color=GREEN, edgecolor="white", linewidth=0.3)
@@ -61,7 +61,7 @@ axes[0].set_ylabel("Registros")
 fig.tight_layout()
 guardar(fig, "eda_histogramas.png")
 
-# 2. Correlación entre sensores
+# 2. Correlacion entre sensores
 corr = crudo[VARIABLES].corr()
 cmap = matplotlib.colors.LinearSegmentedColormap.from_list("lechuzas", [ALERT, "#f4f5ee", GREEN])
 fig, ax = plt.subplots(figsize=(4.2, 3.4))
@@ -80,7 +80,7 @@ for i in range(4):
 fig.tight_layout()
 guardar(fig, "eda_correlacion.png")
 
-# 3. Regímenes en el plano radiación–potencia y diferencia térmica
+# 3. Regimenes en el plano radiacion-potencia y diferencia termica
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 4.6))
 for c in range(4):
     s = muestra[muestra["cluster"] == c]
@@ -96,7 +96,7 @@ ax2.set_title("Diferencia térmica del panel")
 fig.tight_layout()
 guardar(fig, "regimenes_dispersion.png")
 
-# 4. Matriz de confusión del Random Forest (mismo split que el entrenamiento)
+# 4. Matriz de confusion del Random Forest (mismo split que el entrenamiento)
 X, y = df[VARIABLES], df["cluster"]
 _, X_test, _, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
 scaler = joblib.load(os.path.join(BASE_DIR, "models", "scaler_solar.pkl"))
@@ -124,7 +124,7 @@ ax.set_title(f"{int(np.trace(cm)):,} aciertos · {int(cm.sum() - np.trace(cm))} 
 fig.tight_layout()
 guardar(fig, "matriz_confusion.png")
 
-# 5. Hallazgo: radiación alta sin generación (regla de alerta eléctrica)
+# 5. Hallazgo: radiacion alta sin generacion (regla de alerta electrica)
 rad = crudo["Radiacion"].clip(lower=0)
 anomalia = (rad > 400) & (crudo["Potencia"] >= 0)
 m = crudo.assign(rad=rad, anomalia=anomalia).sample(20000, random_state=42)
@@ -142,8 +142,8 @@ ax.legend(markerscale=2, frameon=False, loc="lower left", fontsize=10)
 fig.tight_layout()
 guardar(fig, "hallazgo_sin_generacion.png")
 
-# 6. Validación temporal: el id es un índice de 15 minutos (96 lecturas por día, 1.096 días)
-#    K-Means no usó el tiempo; si los regímenes calzan con la hora y la estación, son físicos.
+# 6. Validacion temporal: el id es un indice de 15 minutos (96 lecturas por dia, 1.096 dias)
+#    K-Means no uso el tiempo; si los regimenes calzan con la hora y la estacion, son fisicos.
 hora = (crudo["id"] % 96) / 4
 dia_anio = (crudo["id"] // 96) % 365
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 4.2), gridspec_kw={"width_ratios": [1.35, 1]})
@@ -177,11 +177,11 @@ fig.subplots_adjust(wspace=0.16)
 guardar(fig, "validacion_temporal.png")
 
 pico_solar = crudo["Radiacion"].groupby(hora).mean().idxmax()
-print(f"Hora con mayor radiación media: {pico_solar:.2f} h")
-print("Autocorrelación de la radiación a 96 pasos (24 h):",
+print(f"Hora con mayor radiacion media: {pico_solar:.2f} h")
+print("Autocorrelacion de la radiacion a 96 pasos (24 h):",
       round(crudo["Radiacion"].autocorr(96), 3))
-print("Proporción de noche fría por mes:", fria.round(2).to_dict())
-print("Régimen por hora (00, 06, 12, 18 h):\n", por_hora.loc[[0, 6, 12, 18]].round(2))
+print("Proporcion de noche fria por mes:", fria.round(2).to_dict())
+print("Regimen por hora (00, 06, 12, 18 h):\n", por_hora.loc[[0, 6, 12, 18]].round(2))
 
-print("Lecturas con radiación > 400 y potencia >= 0:", int(anomalia.sum()))
+print("Lecturas con radiacion > 400 y potencia >= 0:", int(anomalia.sum()))
 print("Cluster asignado a esas lecturas:", df.loc[anomalia.values, "cluster"].value_counts().sort_index().to_dict())

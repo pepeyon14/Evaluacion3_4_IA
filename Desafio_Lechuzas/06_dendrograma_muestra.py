@@ -1,10 +1,10 @@
-"""Ilustración del enfoque jerárquico para el mapa conceptual (no forma parte de la solución).
+"""Ilustracion del enfoque jerarquico para el mapa conceptual (no forma parte de la solucion).
 
-La solución implementada usa un único algoritmo de agrupamiento: K-Means (01_clusterizacion_y_eda.py).
+La solucion implementada usa un unico algoritmo de agrupamiento: K-Means (01_clusterizacion_y_eda.py).
 Este script solo dibuja un dendrograma (enlace Ward) sobre una muestra de 5.000 lecturas para
-contrastar en la práctica lo que el mapa conceptual dice en teoría: el jerárquico completo no es
-viable con 105.216 filas (matriz de distancias de ~88 GB) y su árbol se compara con las etiquetas
-de K-Means. Bajo cada hoja se muestra qué regímenes de K-Means contiene.
+contrastar en la practica lo que el mapa conceptual dice en teoria: el jerarquico completo no es
+viable con 105.216 filas (matriz de distancias de ~88 GB) y su arbol se compara con las etiquetas
+de K-Means. Bajo cada hoja se muestra que regimenes de K-Means contiene.
 Requiere haber ejecutado 01_clusterizacion_y_eda.py.
 """
 import os
@@ -49,7 +49,7 @@ jerarquico = fcluster(Z, t=4, criterion="maxclust")
 corte = (Z[-4, 2] + Z[-3, 2]) / 2
 _, nodos = to_tree(Z, rd=True)
 
-# Cada grupo jerárquico toma el color del régimen de K-Means que domina en él
+# Cada grupo jerarquico toma el color del regimen de K-Means que domina en el
 dominante = {g: int(pd.Series(kmeans[jerarquico == g]).mode()[0]) for g in np.unique(jerarquico)}
 
 
@@ -87,14 +87,14 @@ for color_rama, (codigo, nombre) in [(COLORES[c], (c, NOMBRES[c])) for c in sort
             fontweight="bold", color=color_rama,
             bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="none", alpha=0.85))
 
-# Primera división (la fusión más alta)
+# Primera division (la fusion mas alta)
 ic_top, dc_top = max(zip(R["icoord"], R["dcoord"]), key=lambda t: t[1][1])
 ax.text((ic_top[1] + ic_top[2]) / 2, dc_top[1] + 8, "Primera división", ha="center", va="bottom",
         fontsize=15, fontweight="bold", color=INK)
 ax.text(ic_top[1] - 3, dc_top[1] - 12, "sin sol", ha="right", fontsize=14, color=MUTED)
 ax.text(ic_top[2] + 3, dc_top[1] - 12, "con sol", ha="left", fontsize=14, color=MUTED)
 
-# Escala raíz: la fusión más alta (~175) aplastaría los 4 grupos (< 40) en escala lineal
+# Escala raiz: la fusion mas alta (~175) aplastaria los 4 grupos (< 40) en escala lineal
 ax.set_yscale("function", functions=(lambda v: np.sqrt(np.clip(v, 0, None)), lambda v: v ** 2))
 ax.set_yticks([0, 10, 25, 50, 100, 150, 200])
 ax.set_ylabel("Distancia de fusión\n(Ward, escala raíz)")
@@ -103,7 +103,7 @@ ax.grid(axis="y", color=LINE, linewidth=0.8)
 ax.spines["bottom"].set_visible(False)
 ax.tick_params(axis="x", length=0)
 
-# Franja: composición de K-Means bajo cada hoja
+# Franja: composicion de K-Means bajo cada hoja
 posiciones = np.arange(5, HOJAS * 10, 10)
 for x, hoja in zip(posiciones, R["leaves"]):
     etiquetas = kmeans[miembros(hoja)]
@@ -132,9 +132,9 @@ fig.savefig(OUT, dpi=200, bbox_inches="tight")
 print("[OK]", OUT)
 
 ari = adjusted_rand_score(kmeans, jerarquico)
-tabla = pd.crosstab(kmeans, jerarquico, rownames=["K-Means"], colnames=["Jerárquico"])
+tabla = pd.crosstab(kmeans, jerarquico, rownames=["K-Means"], colnames=["Jerarquico"])
 coincidencia = tabla.max(axis=1).sum() / n
-print(f"Índice de Rand ajustado (K-Means vs jerárquico): {ari:.3f}")
-print(f"Coincidencia con el grupo jerárquico mayoritario: {coincidencia:.1%}")
-print("Régimen dominante por grupo jerárquico:", {int(k): NOMBRES[v] for k, v in dominante.items()})
+print(f"Indice de Rand ajustado (K-Means vs jerarquico): {ari:.3f}")
+print(f"Coincidencia con el grupo jerarquico mayoritario: {coincidencia:.1%}")
+print("Regimen dominante por grupo jerarquico:", {int(k): int(v) for k, v in dominante.items()})
 print(tabla)

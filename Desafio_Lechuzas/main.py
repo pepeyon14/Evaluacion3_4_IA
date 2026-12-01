@@ -1,4 +1,4 @@
-"""Servicio de inferencia: clasifica lecturas nuevas de sensores en un régimen operativo.
+"""Servicio de inferencia: clasifica lecturas nuevas de sensores en un regimen operativo.
 
 Usa el Random Forest y el escalador guardados por 02_entrenar_clasificador.py.
 Las mismas reglas se aplican a una lectura (POST /predict) o a un lote (POST /predict/lote);
@@ -20,12 +20,12 @@ VARIABLES = ["Potencia", "Radiacion", "Temperatura", "Temperatura panel"]
 MAX_LOTE = 10_000
 
 app = FastAPI(
-    title="API de Segmentación y Monitoreo Fotovoltaico - Planta Lechuzas",
+    title="API de Segmentacion y Monitoreo Fotovoltaico - Planta Lechuzas",
     description=(
-        "Clasifica lecturas de Potencia, Radiación, Temperatura ambiente y Temperatura del panel "
-        "en uno de los cuatro regímenes descubiertos con K-Means, y aplica reglas de alerta. "
-        "La condición climática y la fase lunar son contexto opcional: se devuelven en la respuesta, "
-        "pero el modelo no las usa porque el histórico de entrenamiento no las contiene."
+        "Clasifica lecturas de Potencia, Radiacion, Temperatura ambiente y Temperatura del panel "
+        "en uno de los cuatro regimenes descubiertos con K-Means, y aplica reglas de alerta. "
+        "La condicion climatica y la fase lunar son contexto opcional: se devuelven en la respuesta, "
+        "pero el modelo no las usa porque el historico de entrenamiento no las contiene."
     ),
     version="1.1",
 )
@@ -38,44 +38,44 @@ except Exception as e:
         f"Error al cargar los modelos desde '{BASE_DIR}/models/'. "
         f"Ejecuta primero 01_clusterizacion_y_eda.py y 02_entrenar_clasificador.py. Detalle: {e}"
     )
-# Una sola hebra: para pocas filas, repartir 100 árboles entre hebras cuesta más de lo que ahorra
+# Una sola hebra: para pocas filas, repartir 100 arboles entre hebras cuesta mas de lo que ahorra
 model.n_jobs = 1
 
 REGIMENES_SOLARES = {
     0: {
-        "nombre": "Noche fría / Standby",
-        "descripcion": "Sin radiación en la gran mayoría de las lecturas y temperaturas bajas; el inversor está en espera.",
+        "nombre": "Noche fria / Standby",
+        "descripcion": "Sin radiacion en la gran mayoria de las lecturas y temperaturas bajas; el inversor esta en espera.",
         "accion_recomendada": "Monitoreo pasivo.",
     },
     1: {
-        "nombre": "Noche templada y transición",
-        "descripcion": "Noches con temperatura moderada y lecturas de radiación baja (amanecer, atardecer o nubosidad).",
-        "accion_recomendada": "Operación normal; generación baja o nula esperable.",
+        "nombre": "Noche templada y transicion",
+        "descripcion": "Noches con temperatura moderada y lecturas de radiacion baja (amanecer, atardecer o nubosidad).",
+        "accion_recomendada": "Operacion normal; generacion baja o nula esperable.",
     },
     2: {
-        "nombre": "Generación media",
-        "descripcion": "Radiación moderada-alta con calentamiento moderado del panel.",
-        "accion_recomendada": "Inyección estable a la red.",
+        "nombre": "Generacion media",
+        "descripcion": "Radiacion moderada-alta con calentamiento moderado del panel.",
+        "accion_recomendada": "Inyeccion estable a la red.",
     },
     3: {
-        "nombre": "Generación pico / Alta temp. panel",
-        "descripcion": "Máxima radiación y potencia, con el panel varios grados sobre el ambiente.",
-        "accion_recomendada": "Vigilar el delta térmico del panel para evitar pérdida de eficiencia por calor.",
+        "nombre": "Generacion pico / Alta temp. panel",
+        "descripcion": "Maxima radiacion y potencia, con el panel varios grados sobre el ambiente.",
+        "accion_recomendada": "Vigilar el delta termico del panel para evitar perdida de eficiencia por calor.",
     },
 }
 
-ALERTA_ELECTRICA = "ALERTA CRÍTICA: Alta radiación sin generación eléctrica (posible falla en inversor/fusible)"
-ALERTA_TERMICA = "ALERTA TÉRMICA: Sobrecalentamiento en superficie del panel (pérdida de eficiencia)"
-SIN_ALERTA = "Sin anomalías"
+ALERTA_ELECTRICA = "ALERTA CRITICA: Alta radiacion sin generacion electrica (posible falla en inversor/fusible)"
+ALERTA_TERMICA = "ALERTA TERMICA: Sobrecalentamiento en superficie del panel (perdida de eficiencia)"
+SIN_ALERTA = "Sin anomalias"
 
 
 def diagnosticar(lecturas: pd.DataFrame) -> pd.DataFrame:
-    """Clasifica un DataFrame con las columnas de VARIABLES y agrega régimen, confianza y alertas."""
+    """Clasifica un DataFrame con las columnas de VARIABLES y agrega regimen, confianza y alertas."""
     faltantes = [c for c in VARIABLES if c not in lecturas.columns]
     if faltantes:
         raise ValueError(f"Faltan columnas: {faltantes}")
     datos = lecturas[VARIABLES].astype(float).copy()
-    # Misma limpieza que en el entrenamiento: la radiación negativa es ruido nocturno del sensor
+    # Misma limpieza que en el entrenamiento: la radiacion negativa es ruido nocturno del sensor
     datos["Radiacion"] = datos["Radiacion"].clip(lower=0.0)
 
     escaladas = scaler.transform(datos.values)
@@ -100,10 +100,10 @@ def diagnosticar(lecturas: pd.DataFrame) -> pd.DataFrame:
 
 class SensorFotovoltaicoInput(BaseModel):
     # Rangos amplios: rechazan valores imposibles sin descartar lecturas reales extremas
-    potencia: float = Field(..., alias="Potencia", ge=-10_000, le=1_000, description="Potencia registrada (W); negativo = generación")
-    radiacion: float = Field(..., alias="Radiacion", ge=-100, le=2_000, description="Irradiancia solar (W/m²)")
-    temperatura: float = Field(..., alias="Temperatura", ge=-40, le=70, description="Temperatura ambiente (°C)")
-    temperatura_panel: float = Field(..., alias="Temperatura panel", ge=-40, le=100, description="Temperatura del panel (°C)")
+    potencia: float = Field(..., alias="Potencia", ge=-10_000, le=1_000, description="Potencia registrada (W); negativo = generacion")
+    radiacion: float = Field(..., alias="Radiacion", ge=-100, le=2_000, description="Irradiancia solar (W/m2)")
+    temperatura: float = Field(..., alias="Temperatura", ge=-40, le=70, description="Temperatura ambiente (C)")
+    temperatura_panel: float = Field(..., alias="Temperatura panel", ge=-40, le=100, description="Temperatura del panel (C)")
     condicion_climatica: Optional[str] = Field(
         default=None, description="Contexto opcional (no lo usa el modelo): Despejado, Nublado, Lluvia..."
     )
@@ -134,7 +134,7 @@ def _respuesta(fila: pd.Series, lectura: SensorFotovoltaicoInput) -> dict:
             "condicion_climatica": lectura.condicion_climatica,
             "fase_lunar": lectura.fase_lunar,
             "radiacion_procesada_Wm2": float(fila["radiacion_procesada_Wm2"]),
-            "nota": "El clima y la fase lunar se registran como contexto; no intervienen en la predicción.",
+            "nota": "El clima y la fase lunar se registran como contexto; no intervienen en la prediccion.",
         },
     }
 
@@ -144,7 +144,7 @@ def read_root():
     return {
         "status": "active",
         "planta": "Fotovoltaica Lechuzas",
-        "message": "API de segmentación y clasificación fotovoltaica activa",
+        "message": "API de segmentacion y clasificacion fotovoltaica activa",
         "endpoints": ["POST /predict", "POST /predict/lote"],
     }
 
@@ -161,9 +161,9 @@ def predict_regimen_solar(data: SensorFotovoltaicoInput):
 @app.post("/predict/lote")
 def predict_lote(lecturas: List[SensorFotovoltaicoInput]):
     if not lecturas:
-        raise HTTPException(status_code=422, detail="El lote está vacío")
+        raise HTTPException(status_code=422, detail="El lote esta vacio")
     if len(lecturas) > MAX_LOTE:
-        raise HTTPException(status_code=413, detail=f"Máximo {MAX_LOTE} lecturas por solicitud")
+        raise HTTPException(status_code=413, detail=f"Maximo {MAX_LOTE} lecturas por solicitud")
     try:
         tabla = diagnosticar(_a_tabla(lecturas))
         resultados = [_respuesta(fila, l) for (_, fila), l in zip(tabla.iterrows(), lecturas)]

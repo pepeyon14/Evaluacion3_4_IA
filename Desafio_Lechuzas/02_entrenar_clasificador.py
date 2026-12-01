@@ -13,12 +13,12 @@ MODELS_DIR = os.path.join(BASE_DIR, "models")
 os.makedirs(MODELS_DIR, exist_ok=True)
 
 print("=" * 65)
-print(" PASO 2: ENTRENAMIENTO Y SERIALIZACIÓN DEL CLASIFICADOR SOLAR")
+print(" PASO 2: ENTRENAMIENTO Y SERIALIZACION DEL CLASIFICADOR SOLAR")
 print("=" * 65)
 
 if not os.path.exists(CSV_ETIQUETADO):
     raise FileNotFoundError(
-        f"No se encontró '{CSV_ETIQUETADO}'. Ejecuta primero 01_clusterizacion_y_eda.py"
+        f"No se encontro '{CSV_ETIQUETADO}'. Ejecuta primero 01_clusterizacion_y_eda.py"
     )
 
 # 1. Cargar el dataset ya etiquetado con los clusters descubiertos en el Paso 1
@@ -28,17 +28,17 @@ FEATURE_COLS = ["Potencia", "Radiacion", "Temperatura", "Temperatura panel"]
 X = df[FEATURE_COLS]
 y = df["cluster"]
 
-# 2. Dividir en entrenamiento (80%) y prueba (20%) manteniendo proporción de clusters
+# 2. Dividir en entrenamiento (80%) y prueba (20%) manteniendo proporcion de clusters
 X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, random_state=42, stratify=y
 )
 
-# 3. Escalar las características con StandardScaler
+# 3. Escalar las caracteristicas con StandardScaler
 scaler = StandardScaler()
 X_train_scaled = scaler.fit_transform(X_train.values)
 X_test_scaled = scaler.transform(X_test.values)
 
-# 4. Entrenar clasificador supervisado Random Forest para producción
+# 4. Entrenar clasificador supervisado Random Forest para produccion
 rf_classifier = RandomForestClassifier(
     n_estimators=100,
     random_state=42,
@@ -50,16 +50,16 @@ rf_classifier.fit(X_train_scaled, y_train)
 y_pred = rf_classifier.predict(X_test_scaled)
 acc = accuracy_score(y_test, y_pred)
 
-print(f"\n=== Reporte de Clasificación en Producción (Accuracy: {acc:.4f}) ===")
+print(f"\n=== Reporte de Clasificacion en Produccion (Accuracy: {acc:.4f}) ===")
 print(
     classification_report(
         y_test,
         y_pred,
         target_names=[
-            "Cluster 0 (Noche fría)",
-            "Cluster 1 (Noche templada y transición)",
-            "Cluster 2 (Generación media)",
-            "Cluster 3 (Generación pico)",
+            "Cluster 0 (Noche fria)",
+            "Cluster 1 (Noche templada y transicion)",
+            "Cluster 2 (Generacion media)",
+            "Cluster 3 (Generacion pico)",
         ],
     )
 )
